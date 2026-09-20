@@ -1,0 +1,69 @@
+# 第2章 感知机（Perceptron）
+
+对应《统计学习方法》(第2版) 第2章。感知机是二类分类的线性模型，属于判别模型，是神经网络与支持向量机的基础。
+
+## 1. 模型
+
+输入空间 $\mathcal{X} \subseteq \mathbb{R}^n$，输出空间 $\mathcal{Y} = \{+1, -1\}$：
+
+$$f(x) = \mathrm{sign}(w \cdot x + b) \tag{2.1}$$
+
+$w$ 为权值向量，$b$ 为偏置；$\mathrm{sign}$ 为符号函数。超平面 $w \cdot x + b = 0$ 将空间分为正、负两类。
+
+## 2. 学习策略：损失函数
+
+假设数据集线性可分（书定义2.2）。损失函数取**误分类点到超平面的总距离**：
+
+$$L(w, b) = -\sum_{x_i \in M} y_i\,(w \cdot x_i + b) \tag{2.4}$$
+
+其中 $M$ 为误分类点集合。误分类点满足 $y_i(w \cdot x_i + b) < 0$（书式2.3）。损失函数非负且对 $w,b$ 连续可导，可用随机梯度下降求解。
+
+## 3. 学习算法
+
+### 3.1 原始形式（书算法2.1）
+
+任取误分类点 $(x_i, y_i)$，梯度下降更新：
+
+$$w \leftarrow w + \eta\, y_i x_i \tag{2.6}$$
+$$b \leftarrow b + \eta\, y_i \tag{2.7}$$
+
+### 3.2 对偶形式（书算法2.2）
+
+将 $w,b$ 表示为实例的线性组合：
+
+$$w = \sum_{i=1}^{N} \alpha_i y_i x_i \tag{2.10} \qquad b = \sum_{i=1}^{N} \alpha_i y_i \tag{2.11}$$
+
+误分类条件用 Gram 矩阵（$G = [x_i \cdot x_j]_{N\times N}$，书式2.13）判断：
+
+$$y_i\left(\sum_{j=1}^{N}\alpha_j y_j x_j \cdot x_i + b\right) \le 0 \tag{2.12}$$
+
+更新：$\alpha_i \leftarrow \alpha_i + \eta$，$b \leftarrow b + \eta y_i$。对偶形式以样本内积计算，便于引入核技巧。
+
+## 4. 收敛性：Novikoff 定理（书定理2.1）
+
+设训练集线性可分且 $\|x_i\| \le R$，存在满足 $\|\hat{w}\|=1$ 的超平面将数据以间隔 $\gamma$ 完全正确分开，则误分类次数 $k$ 满足
+
+$$k \le \left(\frac{R}{\gamma}\right)^2$$
+
+即感知机在有限步内收敛；且解不唯一，依赖初值与遍历顺序。
+
+## 5. 代码接口
+
+- `Perceptron(eta=1.0, max_iter=1000)`：原始形式。`fit(X, y, shuffle=True)`（`shuffle=False` 按自然顺序遍历，用于复现书中例2.1）、`predict(X)` 返回 $\{+1,-1\}$；`errors_` 记录每轮误分类点数。
+- `DualPerceptron(eta=1.0, max_iter=1000)`：对偶形式，接口相同。
+- 随机性：`fit` 内部使用 `np.random.RandomState(42)` 打乱样本。
+
+## 6. 数据集与实验
+
+- 数据：UCI Iris（`data/iris/iris.data`，缓存于 `common.datasets.load_iris()`），取 setosa vs versicolor 前两个特征（线性可分）。
+- 结果：原始/对偶形式训练准确率均 **1.000**；两形式学到的 $w$ 差异范数 `2.085e-12`（数值等价）。
+- 书例2.1 复现：$x_1=(3,3), x_2=(4,3)\ (y=+1)$；$x_3=(1,1)\ (y=-1)$。以 $\eta=1$ 顺序遍历得 $w=(1,1),\ b=-3$，与书中结果一致。
+
+## 7. 图
+
+- `fig/perceptron_decision_boundary.png`：原始/对偶形式决策边界。
+- `fig/perceptron_errors.png`：误分类点数随迭代下降。
+
+## 参考
+
+李航. 统计学习方法（第2版）. 清华大学出版社, 2019. 第2章.
