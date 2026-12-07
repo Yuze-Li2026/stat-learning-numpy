@@ -30,7 +30,7 @@ $$\delta_{t+1}(i) = \max_j [\delta_t(j) a_{ji}] b_i(o_{t+1}) \tag{10.43}$$
 
 - `HMM(A, B, pi)`：`forward(O)`（缩放，返回 P、α̂、缩放因子 c）/`backward(O, c)`/`forward_raw`/`backward_raw`（未缩放，用于与书对照）/`viterbi(O)`/`fit(O_list, n_iter, tol)`（Baum-Welch）/`predict(O)`（Viterbi 路径）。
 - `sample_from(A, B, pi, T, rng)`：按模型采样观测序列。
-- 随机种子：`fit` 内使用 `np.random.RandomState(42)`。
+- 长序列的原始概率可能下溢，此时仍可用 `sum(log(c))` 得到对数似然，Viterbi 也仍能在对数域确定最优路径。
 
 ## 5. 实验：《统计学习方法》例10.2/10.3 精确复现
 

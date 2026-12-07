@@ -1,25 +1,20 @@
 # -*- coding: utf-8 -*-
 """第8章 AdaBoost demo：书例8.1 完整复现 + Iris 二分类。"""
-import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # 引入 common
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 
-plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
-plt.rcParams["axes.unicode_minus"] = False
+from common.plotting import figure_dir, plt  # noqa: E402
 
 from common.datasets import load_iris   # noqa: E402
 from model import AdaBoost              # noqa: E402
 
 
 def main():
-    os.makedirs("fig", exist_ok=True)
+    fig_dir = figure_dir(__file__)
 
     # ---- 《统计学习方法》例8.1（表8.1）----
     x = np.arange(10, dtype=float).reshape(-1, 1)
@@ -53,7 +48,7 @@ def main():
     ax.set_title("f(x)=Σα_m G_m(x)，sign(f) 训练误差=0")
     ax.set_ylim(-2.2, 2.2)
     fig.suptitle("书例8.1：AdaBoost 三轮弱分类器与最终组合")
-    fig.savefig("fig/adaboost_book_example.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "adaboost_book_example.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # ---- Iris 二分类：训练/测试误差随轮数变化（书图8.1 风格）----
@@ -77,7 +72,7 @@ def main():
     ax.set_ylabel("分类误差率")
     ax.legend()
     ax.set_title("AdaBoost 误差率随轮数下降（Iris 二分类）")
-    fig.savefig("fig/adaboost_error_curve.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "adaboost_error_curve.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
 

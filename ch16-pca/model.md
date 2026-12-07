@@ -17,7 +17,7 @@ $$y_k = a_k^T x \tag{16.1}$$
 ## 3. 代码接口
 
 - `PCA(n_components)`：`fit(X, y=None)`/`transform(X)`/`inverse_transform(Z)`/`fit_transform(X)`；属性 `components_`（主方向）、`explained_variance_`、`explained_variance_ratio_`、`mean_`。
-- 随机种子：`fit` 内使用 `np.random.RandomState(42)`（特征分解本身确定性）。
+- 单个样本或常量数据的解释方差与解释方差比例均为零。
 
 ## 4. 数据集与实验
 

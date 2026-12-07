@@ -1,18 +1,13 @@
 # -*- coding: utf-8 -*-
 """第4章 贝叶斯估计 demo：《统计学习方法》例4.2 复现 + 平滑参数对比。"""
-import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # 引入 common
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 
-plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
-plt.rcParams["axes.unicode_minus"] = False
+from common.plotting import figure_dir, plt  # noqa: E402
 
 from model import BayesNaiveBayes   # noqa: E402
 
@@ -26,7 +21,7 @@ def book_table_4_2():
 
 
 def main():
-    os.makedirs("fig", exist_ok=True)
+    fig_dir = figure_dir(__file__)
     X, y = book_table_4_2()
 
     # ---- 例4.2：λ=1 的贝叶斯估计复现 ----
@@ -70,7 +65,7 @@ def main():
     ax.set_ylabel("条件概率估计")
     ax.set_title("贝叶斯估计：不同 λ 的条件概率（书式4.10）")
     ax.legend()
-    fig.savefig("fig/bayes_estimation_lambda.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "bayes_estimation_lambda.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # ---- λ=0 vs λ=1 后验概率对比 ----
@@ -88,7 +83,7 @@ def main():
     ax.set_ylabel("后验概率 P(Y|X=(2,S))")
     ax.set_title("例4.2：λ=0 与 λ=1 的后验概率对比")
     ax.legend()
-    fig.savefig("fig/bayes_estimation_book.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "bayes_estimation_book.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
 

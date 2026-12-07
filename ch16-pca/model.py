@@ -17,17 +17,20 @@ class PCA(object):
         self.n_components = n_components
 
     def fit(self, X, y=None):
-        rng = np.random.RandomState(42)        # 接口约定：固定随机种子
         X = np.asarray(X, dtype=float)
+        if X.ndim != 2 or min(X.shape) == 0 or not np.isfinite(X).all():
+            raise ValueError("X 必须是非空且有限的二维数组")
+        if not isinstance(self.n_components, (int, np.integer)) or self.n_components < 1:
+            raise ValueError("n_components 必须为正整数")
         n, d = X.shape
         self.mean_ = X.mean(axis=0)
         Xc = X - self.mean_
-        S = np.dot(Xc.T, Xc) / (n - 1.0)       # 样本协方差矩阵（书式16.25）
+        S = np.dot(Xc.T, Xc) / max(n - 1, 1)    # 单个样本的协方差记为零
         vals, vecs = np.linalg.eigh(S)         # 升序特征对
         order = np.argsort(vals)[::-1]
-        self.explained_variance_ = vals[order]
-        self.explained_variance_ratio_ = \
-            self.explained_variance_ / np.sum(vals)
+        self.explained_variance_ = np.maximum(vals[order], 0.0)
+        total = self.explained_variance_.sum()
+        self.explained_variance_ratio_ = self.explained_variance_ / (total or 1.0)
         k = min(self.n_components, d)
         self.components_ = vecs[:, order][:, :k].T   # (k, d) 主方向
         return self

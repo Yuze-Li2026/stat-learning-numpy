@@ -1,18 +1,13 @@
 # -*- coding: utf-8 -*-
 """第5章 决策树 demo：书表5.1 贷款数据（ID3/C4.5/CART）+ Iris（CART）+ 书例5.2 回归树。"""
-import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # 引入 common
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 
-plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
-plt.rcParams["axes.unicode_minus"] = False
+from common.plotting import figure_dir, plt  # noqa: E402
 
 from common.datasets import load_iris                                 # noqa: E402
 from model import ID3Tree, C45Tree, CARTClassifier, CARTRegressor    # noqa: E402
@@ -80,7 +75,7 @@ def draw_tree(ax, node, feat_names, class_names):
 
 
 def main():
-    os.makedirs("fig", exist_ok=True)
+    fig_dir = figure_dir(__file__)
     Xb, yb = book_table_5_1()
 
     # ---- 特征选择指标（与书中表5.1 例5.1/5.2 对照）----
@@ -105,19 +100,19 @@ def main():
     fig, ax = plt.subplots(figsize=(9, 5))
     draw_tree(ax, trees[0][1].root_, FEAT_NAMES, CLASS_NAMES)
     ax.set_title("ID3 决策树（书表5.1，根结点特征：有自己的房子）")
-    fig.savefig("fig/tree_loan_id3.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "tree_loan_id3.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(9, 5))
     draw_tree(ax, trees[1][1].root_, FEAT_NAMES, CLASS_NAMES)
     ax.set_title("C4.5 决策树（书表5.1）")
-    fig.savefig("fig/tree_loan_c45.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "tree_loan_c45.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(9, 5))
     draw_tree(ax, trees[2][1].root_, FEAT_NAMES, CLASS_NAMES)
     ax.set_title("CART 分类树（书表5.1）")
-    fig.savefig("fig/tree_loan_cart.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "tree_loan_cart.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # ---- 特征选择指标条形图 ----
@@ -132,7 +127,7 @@ def main():
     ax.set_xticklabels(FEAT_NAMES)
     ax.legend()
     ax.set_title("特征选择指标（书表5.1）")
-    fig.savefig("fig/tree_gain_compare.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "tree_gain_compare.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # ---- Iris：CART 分类 ----
@@ -156,7 +151,7 @@ def main():
         ax.scatter(Xtr[ytr == c, 0], Xtr[ytr == c, 1], s=12, label=lab)
     ax.legend(fontsize=8)
     ax.set_title("CART 决策区域（Iris 前两特征，acc=%.3f）" % acc)
-    fig.savefig("fig/tree_iris_cart.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "tree_iris_cart.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # ---- 《统计学习方法》例5.2：CART 回归树 ----
@@ -176,7 +171,7 @@ def main():
     ax.set_ylabel("y")
     ax.legend()
     ax.set_title("CART 回归树（书例5.2，s=%.1f）" % s)
-    fig.savefig("fig/tree_regression.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "tree_regression.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
 

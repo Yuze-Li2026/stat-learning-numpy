@@ -1,19 +1,14 @@
 # -*- coding: utf-8 -*-
 """第11章 条件随机场 demo：书例11.1 复现 + 小型序列标注学习。"""
 import itertools
-import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # 引入 common
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 
-plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
-plt.rcParams["axes.unicode_minus"] = False
+from common.plotting import figure_dir, plt  # noqa: E402
 
 from model import LinearChainCRF   # noqa: E402
 
@@ -66,7 +61,7 @@ def make_template_features():
 
 
 def main():
-    os.makedirs("fig", exist_ok=True)
+    fig_dir = figure_dir(__file__)
 
     # ---- 书例11.1：概率计算（书11.2.2/11.3） ----
     feats = book_features()
@@ -115,7 +110,7 @@ def main():
     ax1.set_ylabel("P(y|x)")
     ax1.set_title("书例11.1：全部 8 条状态路径的条件概率")
     plt.setp(ax1.get_xticklabels(), rotation=45, fontsize=7)
-    fig.savefig("fig/crf_book_example.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "crf_book_example.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # ---- 小型序列标注：CRF 学习（拟牛顿法）+ Viterbi 预测 ----
@@ -148,7 +143,7 @@ def main():
     ax.set_xlabel("L-BFGS 迭代次数")
     ax.set_ylabel("训练对数似然")
     ax.set_title("CRF 学习（拟牛顿法）：对数似然收敛，测试 acc=%.3f" % acc)
-    fig.savefig("fig/crf_training.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "crf_training.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
 

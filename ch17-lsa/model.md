@@ -21,7 +21,7 @@ $$X \approx U_k \Sigma_k V_k^T$$
 
 - `LSA(n_topics, weighting="tf"|"tfidf")`：`fit(docs)`/`transform(docs=None)`（潜在语义表示）/`query(text, topn)`（余弦相似度检索）；属性 `X_`（词频矩阵）、`U_/S_/Vt_`、`vocab_`。
 - `tokenize(text)`：简易英文分词（小写、正则取词、去停用词）。
-- 随机种子：`fit` 内使用 `np.random.RandomState(42)`。
+- TF-IDF 的逆文档频率在 `fit` 时计算并保存为 `idf_`，训练外文档和查询统一复用这组权重。
 
 ## 4. 数据集与实验
 

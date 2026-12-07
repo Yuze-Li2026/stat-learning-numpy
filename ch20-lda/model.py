@@ -22,8 +22,20 @@ class LDA(object):
 
     def fit(self, corpus, y=None):
         rng = np.random.RandomState(42)        # 接口约定：固定随机种子
-        docs = [np.asarray(d, dtype=int) for d in corpus]
-        V = int(max(max(d) for d in docs)) + 1
+        docs = [np.asarray(d) for d in corpus]
+        if any(d.ndim != 1 or (d.size and
+               (not np.issubdtype(d.dtype, np.integer) or np.any(d < 0))) for d in docs):
+            raise ValueError("每篇文档必须由非负整数词下标组成")
+        largest = max((int(d.max()) for d in docs if d.size), default=-1)
+        if largest < 0:
+            raise ValueError("语料至少需要一个词")
+        docs = [d.astype(np.intp, copy=False) for d in docs]
+        if not isinstance(self.n_topics, (int, np.integer)) or self.n_topics < 1:
+            raise ValueError("n_topics 必须为正整数")
+        if not (np.isfinite(self.alpha) and self.alpha > 0
+                and np.isfinite(self.beta) and self.beta > 0):
+            raise ValueError("alpha 和 beta 必须为有限正数")
+        V = largest + 1
         K = self.n_topics
         D = len(docs)
         zs = [rng.randint(0, K, len(d)) for d in docs]
@@ -36,18 +48,21 @@ class LDA(object):
                 n_dz[i, t] += 1
                 n_z[t] += 1
         alpha, beta = self.alpha, self.beta
+        prior = V * beta
+        cumulative = np.empty(K)
         self.perplexity_history_ = []
         for _ in range(self.n_iter):
             for i, (d, z) in enumerate(zip(docs, zs)):
-                for j, w in enumerate(d):
+                draws = rng.rand(len(d))
+                for j, (w, draw) in enumerate(zip(d, draws)):
                     t = z[j]
                     n_zv[t, w] -= 1
                     n_dz[i, t] -= 1
                     n_z[t] -= 1
-                    p = (n_zv[:, w] + beta) / (n_z + V * beta) \
+                    p = (n_zv[:, w] + beta) / (n_z + prior) \
                         * (n_dz[i] + alpha)              # 书式20.24 思想
-                    p /= p.sum()
-                    t_new = int(rng.choice(K, p=p))
+                    np.cumsum(p, out=cumulative)
+                    t_new = cumulative.searchsorted(draw * cumulative[-1], side="right")
                     z[j] = t_new
                     n_zv[t_new, w] += 1
                     n_dz[i, t_new] += 1
@@ -67,12 +82,10 @@ class LDA(object):
         theta = (n_dz + self.alpha) / (n_dz.sum(axis=1, keepdims=True)
                                        + K * self.alpha)
         logp = 0.0
-        nw = 0
+        nw = sum(len(d) for d in docs)
         for i, d in enumerate(docs):
-            for w in d:
-                logp += float(np.log(np.dot(theta[i], phi[:, w]) + 1e-300))
-                nw += 1
-        return float(np.exp(-logp / max(nw, 1)))
+            logp += float(np.log(np.dot(theta[i], phi[:, d]) + 1e-300).sum())
+        return float(np.exp(-logp / nw))
 
     def transform(self, X=None):
         """返回文档-主题分布 θ。"""

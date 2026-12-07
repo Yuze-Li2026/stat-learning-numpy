@@ -1,18 +1,13 @@
 # -*- coding: utf-8 -*-
 """第3章 k 近邻法 demo：Iris 分类、k 值选择、kd 树划分可视化。"""
-import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # 引入 common
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 
-plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
-plt.rcParams["axes.unicode_minus"] = False
+from common.plotting import figure_dir, plt  # noqa: E402
 
 from common.datasets import load_iris   # noqa: E402
 from model import KNN, KDTree           # noqa: E402
@@ -35,7 +30,7 @@ def draw_partition(ax, node, X, bbox, depth=0, max_depth=7):
 
 
 def main():
-    os.makedirs("fig", exist_ok=True)
+    fig_dir = figure_dir(__file__)
     X, y, names = load_iris()
     X = X[:, :2]
     rng = np.random.RandomState(42)
@@ -59,7 +54,7 @@ def main():
         ax.set_title("k=%d，测试准确率=%.2f" % (k, acc))
         ax.legend(fontsize=8)
     fig.suptitle("k 近邻决策区域（Iris 前两特征，训练100/测试50）")
-    fig.savefig("fig/knn_decision_regions.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "knn_decision_regions.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # ---- 2) 不同 k 的准确率 ----
@@ -70,7 +65,7 @@ def main():
     ax.set_xlabel("k")
     ax.set_ylabel("测试准确率")
     ax.set_title("k 值选择对准确率的影响")
-    fig.savefig("fig/knn_k_accuracy.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "knn_k_accuracy.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # ---- 3) kd 树划分 + 与暴力搜索一致性检验 ----
@@ -90,7 +85,7 @@ def main():
                     Xtr[:, 1].min(), Xtr[:, 1].max()))
     ax.set_title("kd 树空间划分（训练集前两特征，深度≤7）")
     ax.legend(fontsize=8)
-    fig.savefig("fig/kd_tree_partition.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "kd_tree_partition.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     print("kNN 最佳 k=%d 时测试准确率=%.3f" % (ks[int(np.argmax(accs))], max(accs)))

@@ -21,14 +21,18 @@ class PageRank(object):
         self.max_iter = max_iter
 
     def fit(self, adjacency, y=None):
-        rng = np.random.RandomState(42)        # 接口约定：固定随机种子
         A = np.asarray(adjacency, dtype=float)
+        if A.ndim != 2 or not len(A) or A.shape[0] != A.shape[1]:
+            raise ValueError("邻接矩阵必须是非空方阵")
+        if not np.isfinite(A).all() or np.any(A < 0):
+            raise ValueError("邻接矩阵的边权必须有限且非负")
+        if not 0 <= self.damping <= 1:
+            raise ValueError("damping 必须位于 [0, 1]")
         n = A.shape[0]
         outdeg = A.sum(axis=1)
-        M = np.zeros_like(A)
-        for i in range(n):
-            if outdeg[i] > 0:
-                M[i] = A[i] / outdeg[i]        # 随机转移矩阵（书21.3）
+        M = np.full_like(A, 1.0 / n)            # 无出边时均匀跳转
+        linked = outdeg > 0
+        M[linked] = A[linked] / outdeg[linked, None]
         x = np.ones(n) / n                     # 初始分布均匀（书21.2 假设）
         self.residual_history_ = []
         for _ in range(self.max_iter):

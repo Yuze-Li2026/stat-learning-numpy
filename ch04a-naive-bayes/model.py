@@ -23,7 +23,12 @@ class NaiveBayes(object):
         self.var_eps = var_eps
 
     def fit(self, X, y):
-        rng = np.random.RandomState(42)         # 接口约定：固定随机种子
+        if self.likelihood not in ("gaussian", "multinomial"):
+            raise ValueError("likelihood 仅支持 gaussian / multinomial")
+        if not np.isfinite(self.alpha) or self.alpha < 0:
+            raise ValueError("alpha 必须为有限非负数")
+        if not np.isfinite(self.var_eps) or self.var_eps <= 0:
+            raise ValueError("var_eps 必须为有限正数")
         X = np.asarray(X)
         y = np.asarray(y)
         self.classes_ = np.unique(y)
@@ -60,9 +65,12 @@ class NaiveBayes(object):
                         - (Xf[:, j] - self.means_[ci, j]) ** 2 / (2.0 * v)
             else:
                 for j in range(X.shape[1]):
-                    lp += np.array([np.log(self.cond_.get((ci, j, xv), 1e-300))
-                                    for xv in X[:, j]])
+                    with np.errstate(divide="ignore"):
+                        lp += np.log([self.cond_.get((ci, j, xv), 1e-300)
+                                      for xv in X[:, j]])
             logp[:, ci] = lp
+        # 无平滑时，未见过的取值组合可能令所有类别的联合概率为零。
+        logp[np.isneginf(logp).all(axis=1)] = np.log(self.priors_)
         return logp
 
     def predict_proba(self, X):

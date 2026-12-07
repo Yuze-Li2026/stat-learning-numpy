@@ -1,25 +1,20 @@
 # -*- coding: utf-8 -*-
 """第2章 感知机 demo：Iris 二分类 + 《统计学习方法》例2.1 复现。"""
-import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # 引入 common
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 
-plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
-plt.rcParams["axes.unicode_minus"] = False
+from common.plotting import figure_dir, plt  # noqa: E402
 
 from common.datasets import load_iris          # noqa: E402
 from model import Perceptron, DualPerceptron   # noqa: E402
 
 
 def main():
-    os.makedirs("fig", exist_ok=True)
+    fig_dir = figure_dir(__file__)
 
     # ---- 数据：Iris setosa vs versicolor，前两个特征（线性可分）----
     X, y, _ = load_iris()
@@ -46,7 +41,7 @@ def main():
         ax.set_title("%s，训练准确率=%.3f" % (name, acc))
         ax.legend(fontsize=8)
     fig.suptitle("感知机：Iris setosa vs versicolor（前两特征）")
-    fig.savefig("fig/perceptron_decision_boundary.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "perceptron_decision_boundary.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # ---- 误分类点数随迭代下降 ----
@@ -57,7 +52,7 @@ def main():
     ax.set_ylabel("误分类点数")
     ax.set_title("随机梯度下降：误分类点数单调收敛到 0")
     ax.legend()
-    fig.savefig("fig/perceptron_errors.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "perceptron_errors.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # ---- 《统计学习方法》例2.1 复现 ----

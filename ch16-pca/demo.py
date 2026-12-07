@@ -1,25 +1,20 @@
 # -*- coding: utf-8 -*-
 """第16章 主成分分析 demo：Iris 降维、方差解释率与重构误差。"""
-import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # 引入 common
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 
-plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
-plt.rcParams["axes.unicode_minus"] = False
+from common.plotting import figure_dir, plt  # noqa: E402
 
 from common.datasets import load_iris   # noqa: E402
 from model import PCA                   # noqa: E402
 
 
 def main():
-    os.makedirs("fig", exist_ok=True)
+    fig_dir = figure_dir(__file__)
     X, y, names = load_iris()
     mu, sd = X.mean(axis=0), X.std(axis=0)
     Xs = (X - mu) / sd                   # 标准化
@@ -40,7 +35,7 @@ def main():
                   % (100 * pca.explained_variance_ratio_[1]))
     ax.legend()
     ax.set_title("Iris 前两主成分投影（书16.2 样本主成分）")
-    fig.savefig("fig/pca_iris_2d.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "pca_iris_2d.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # ---- 方差解释率 ----
@@ -54,7 +49,7 @@ def main():
     ax.set_ylabel("解释方差比例")
     ax.legend()
     ax.set_title("主成分方差解释率与累计曲线")
-    fig.savefig("fig/pca_explained_variance.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "pca_explained_variance.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # ---- 重构误差随维度变化 ----
@@ -68,7 +63,7 @@ def main():
     ax.set_xlabel("主成分个数 k")
     ax.set_ylabel("重构均方误差")
     ax.set_title("PCA 重构误差随维度下降")
-    fig.savefig("fig/pca_reconstruction.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "pca_reconstruction.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
 

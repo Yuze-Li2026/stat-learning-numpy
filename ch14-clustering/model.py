@@ -6,6 +6,11 @@
 import numpy as np
 
 
+def _center_distances(X, centers):
+    return np.array([np.sum((X - center) ** 2, axis=1)
+                     for center in centers]).T
+
+
 class KMeans(object):
     """k 均值聚类（书14.3）：最小化样本到簇质心的平方距离和。
 
@@ -20,32 +25,48 @@ class KMeans(object):
     def fit(self, X, y=None):
         rng = np.random.RandomState(42)        # 接口约定：固定随机种子
         X = np.asarray(X, dtype=float)
+        if X.ndim != 2 or min(X.shape) == 0 or not np.isfinite(X).all():
+            raise ValueError("X 必须是非空且有限的二维数组")
         n = len(X)
-        centers = [X[rng.randint(n)]]
-        while len(centers) < self.n_clusters:  # k-means++ 初始化
-            d2 = np.min([np.sum((X - c) ** 2, axis=1) for c in centers], axis=0)
-            probs = d2 / (d2.sum() + 1e-300)
-            centers.append(X[rng.choice(n, p=probs)])
-        centers = np.array(centers)
+        if (not isinstance(self.n_clusters, (int, np.integer))
+                or not 1 <= self.n_clusters <= n):
+            raise ValueError("n_clusters 必须是 1 到样本数之间的整数")
+        if self.n_iter < 1:
+            raise ValueError("n_iter 必须至少为 1")
+        centers = np.empty((self.n_clusters, X.shape[1]))
+        first = rng.randint(n)
+        centers[0] = X[first]
+        remaining = np.ones(n, dtype=bool)
+        remaining[first] = False
+        nearest = np.sum((X - centers[0]) ** 2, axis=1)
+        for k in range(1, self.n_clusters):  # k-means++ 初始化
+            total = nearest.sum()
+            index = (rng.choice(n, p=nearest / total) if total > 0
+                     else rng.choice(np.flatnonzero(remaining)))
+            centers[k] = X[index]
+            remaining[index] = False
+            nearest = np.minimum(nearest, np.sum((X - centers[k]) ** 2, axis=1))
         self.inertia_history_ = []
         for _ in range(self.n_iter):
-            d2 = np.sum((X[:, None, :] - centers[None, :, :]) ** 2, axis=2)
+            d2 = _center_distances(X, centers)
             lab = np.argmin(d2, axis=1)
             self.inertia_history_.append(float(d2.min(axis=1).sum()))
-            new_centers = np.array(
-                [X[lab == k].mean(axis=0) for k in range(self.n_clusters)])
+            new_centers = centers.copy()
+            for k in range(self.n_clusters):
+                members = lab == k
+                if members.any():
+                    new_centers[k] = X[members].mean(axis=0)
             shift = float(np.linalg.norm(new_centers - centers))
             centers = new_centers
             if shift < self.tol:
                 break
         self.cluster_centers_ = centers
-        self.labels_ = lab
+        self.labels_ = self.predict(X)
         return self
 
     def predict(self, X):
         X = np.asarray(X, dtype=float)
-        d2 = np.sum((X[:, None, :] - self.cluster_centers_[None, :, :]) ** 2,
-                    axis=2)
+        d2 = _center_distances(X, self.cluster_centers_)
         return np.argmin(d2, axis=1)
 
 
@@ -59,7 +80,7 @@ class Agnes(object):
         rng = np.random.RandomState(42)        # 接口约定
         X = np.asarray(X, dtype=float)
         n = len(X)
-        D = np.sum((X[:, None, :] - X[None, :, :]) ** 2, axis=2)
+        D = np.sqrt(_center_distances(X, X))
         np.fill_diagonal(D, np.inf)
         sizes = np.ones(n)
         active = list(range(n))
@@ -71,12 +92,10 @@ class Agnes(object):
             if a > b:
                 a, b = b, a
             self.merge_history_.append(
-                (int(a), int(b), float(np.sqrt(D[a, b])), int(sizes[a] + sizes[b])))
-            for c in active:
-                if c != a and c != b:          # 类平均距离更新（书式14.4）
-                    D[a, c] = D[c, a] = (sizes[a] * D[a, c] + sizes[b] * D[b, c]) \
-                        / (sizes[a] + sizes[b])
-            D[a, a] = np.inf
+                (int(a), int(b), float(D[a, b]), int(sizes[a] + sizes[b])))
+            others = [c for c in active if c != a and c != b]
+            D[a, others] = D[others, a] = (sizes[a] * D[a, others]
+                                          + sizes[b] * D[b, others]) / (sizes[a] + sizes[b])
             sizes[a] += sizes[b]
             active.remove(b)
         self.X_ = X
@@ -86,10 +105,7 @@ class Agnes(object):
     def _cluster_map(self, n_clusters):
         """按合并历史回溯，返回每个样本的簇标签（并查集回放）。"""
         clusters = {i: {i} for i in range(self.n_)}
-        order = {}
-        for k in range(self.n_):
-            order[k] = k
-        for idx, (a, b, _, _) in enumerate(self.merge_history_):
+        for a, b, _, _ in self.merge_history_:
             if len(clusters) == n_clusters:
                 break
             clusters[a] |= clusters[b]
@@ -116,7 +132,7 @@ class Dbscan(object):
         rng = np.random.RandomState(42)
         X = np.asarray(X, dtype=float)
         n = len(X)
-        D = np.sum((X[:, None, :] - X[None, :, :]) ** 2, axis=2)
+        D = _center_distances(X, X)
         neighbors = [set(np.where(D[i] <= self.eps ** 2)[0]) for i in range(n)]
         labels = np.full(n, -1, dtype=int)
         cid = 0

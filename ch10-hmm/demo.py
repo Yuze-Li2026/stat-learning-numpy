@@ -1,18 +1,13 @@
 # -*- coding: utf-8 -*-
 """第10章 隐马尔可夫模型 demo：书例10.2/10.3 复现 + Baum-Welch 参数估计。"""
-import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # 引入 common
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 
-plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
-plt.rcParams["axes.unicode_minus"] = False
+from common.plotting import figure_dir, plt  # noqa: E402
 
 from model import HMM, sample_from   # noqa: E402
 
@@ -30,7 +25,7 @@ def book_model():
 
 
 def main():
-    os.makedirs("fig", exist_ok=True)
+    fig_dir = figure_dir(__file__)
     h = book_model()
     O = np.array([0, 1, 0])                     # O = (红, 白, 红)
 
@@ -54,7 +49,7 @@ def main():
         ax.set_title(tt)
         ax.legend()
     fig.suptitle("书例10.2：O=(红,白,红)")
-    fig.savefig("fig/hmm_forward.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "hmm_forward.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # ---- 例10.3：维特比算法 ----
@@ -84,7 +79,7 @@ def main():
     ax.set_yticks(range(T))
     ax.set_yticklabels(["t=%d" % (t + 1) for t in range(T)])
     ax.set_title("维特比：delta 值网格与最优路径 i*=(3,3,3)")
-    fig.savefig("fig/hmm_viterbi.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "hmm_viterbi.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # ---- Baum-Welch（书10.4）：盒球模型（书例10.1）参数恢复 ----
@@ -116,7 +111,7 @@ def main():
     ax.set_xlabel("Baum-Welch 迭代次数")
     ax.set_ylabel("对数似然")
     ax.set_title("Baum-Welch 学习：对数似然单调上升")
-    fig.savefig("fig/hmm_baumwelch.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "hmm_baumwelch.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
 

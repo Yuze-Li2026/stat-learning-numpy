@@ -27,7 +27,7 @@ $$\frac{1}{N}\sum_i I(G(x_i)\neq y_i) \le \exp\left(-2\sum_m \gamma_m^2\right), 
 
 - `DecisionStump.fit(X, y, D)`：加权分布下搜索最优（特征, 阈值, 极性）；平局优先 +1 极性、较大阈值。
 - `AdaBoost(n_estimators=50)`：`fit(X,y)`（y∈{+1,-1}）/`predict(X)`/`decision_function(X)`/`staged_predict(X)`；训练误差为 0 时提前停止；属性 `alphas_`、`estimators_`、`errs_`。
-- 随机种子：`fit` 内使用 `np.random.RandomState(42)`。
+- 加权误差为零的树桩会加入模型并结束训练。分类得分恰好为零时使用训练集的多数标签。
 
 ## 5. 数据集与实验
 

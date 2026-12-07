@@ -45,6 +45,12 @@ def _majority(y):
     return int(np.argmax(np.bincount(y)))
 
 
+def _split_threshold(left, right):
+    """求分割阈值，相邻浮点数的中点舍入到右端时改用左端。"""
+    midpoint = 0.5 * left + 0.5 * right
+    return midpoint if midpoint < right else left
+
+
 class ID3Tree(object):
     """ID3：以信息增益选择特征（书5.2.2，算法5.2）。特征须为离散取值。"""
 
@@ -54,11 +60,12 @@ class ID3Tree(object):
         self.eps = eps
 
     def fit(self, X, y):
-        rng = np.random.RandomState(42)        # 接口约定：固定随机种子
         X = np.asarray(X)
         y = np.asarray(y)
-        self.classes_ = np.unique(y)
-        self.root_ = self._build(X, y, list(range(X.shape[1])), 0)
+        if X.ndim != 2 or not len(X) or y.shape != (len(X),):
+            raise ValueError("X 必须为非空二维数组，y 必须为每个样本提供标签")
+        self.classes_, encoded = np.unique(y, return_inverse=True)
+        self.root_ = self._build(X, encoded, list(range(X.shape[1])), 0)
         return self
 
     def _info_gain(self, X, y, j):
@@ -96,9 +103,12 @@ class ID3Tree(object):
         for row in X:
             node = self.root_
             while node.leaf is None:
-                node = node.children.get(row[node.feat], node.children[min(node.children)])
-            out.append(node.leaf)
-        return np.array(out, dtype=int)
+                child = node.children.get(row[node.feat])
+                if child is None:
+                    break
+                node = child
+            out.append(node.leaf if node.leaf is not None else int(np.argmax(node.dist)))
+        return self.classes_[np.asarray(out, dtype=int)]
 
 
 class C45Tree(ID3Tree):
@@ -121,7 +131,11 @@ class C45Tree(ID3Tree):
             vals, counts = np.unique(X[:, feats[j]], return_counts=True)
             ha = _entropy(np.repeat(np.arange(len(vals)), counts))   # 书式5.9 H_A(D)
             ratios.append(gains[j] / max(ha, 1e-300))
-        j_best = feats[cand[int(np.argmax(ratios))]]
+        best = cand[int(np.argmax(ratios))]
+        if gains[best] <= self.eps:
+            node.leaf = _majority(y)
+            return node
+        j_best = feats[best]
         node.feat = j_best
         node.children = {}
         for v in np.unique(X[:, j_best]):
@@ -144,32 +158,39 @@ class CARTClassifier(object):
         self.categorical = categorical
 
     def fit(self, X, y):
-        rng = np.random.RandomState(42)
         X = np.asarray(X)
         y = np.asarray(y)
-        self.classes_ = np.unique(y)
-        if self.categorical is None:
-            self.categorical = [False] * X.shape[1]
-        self.root_ = self._build(X, y, 0)
+        if X.ndim != 2 or not len(X) or y.shape != (len(X),):
+            raise ValueError("X 必须为非空二维数组，y 必须为每个样本提供标签")
+        if self.categorical is not None and len(self.categorical) != X.shape[1]:
+            raise ValueError("categorical 的长度必须与特征数量一致")
+        self.classes_, encoded = np.unique(y, return_inverse=True)
+        self.categorical_ = ([False] * X.shape[1] if self.categorical is None
+                             else list(self.categorical))
+        self.root_ = self._build(X, encoded, 0)
         return self
 
     def _best_split(self, X, y):
         best = (np.inf, None, None, None)     # (gini, feat, thr/value, 左子集mask)
         for j in range(X.shape[1]):
-            if self.categorical[j]:
+            if self.categorical_[j]:
                 for v in np.unique(X[:, j]):
                     m = X[:, j] == v
+                    if not m.any() or m.all():
+                        continue
                     g = (len(y[m]) * _gini(y[m]) + len(y[~m]) * _gini(y[~m])) / len(y)
                     if g < best[0]:
                         best = (g, j, v, m)
             else:
                 order = np.argsort(X[:, j])
-                xs, ys = X[order, j], y[order]
+                xs = X[order, j].astype(float)
                 for i in range(len(xs) - 1):
                     if xs[i] == xs[i + 1]:
                         continue
-                    thr = (xs[i] + xs[i + 1]) / 2.0
+                    thr = _split_threshold(xs[i], xs[i + 1])
                     m = X[:, j] <= thr
+                    if not m.any() or m.all():
+                        continue
                     g = (len(y[m]) * _gini(y[m]) + len(y[~m]) * _gini(y[~m])) / len(y)
                     if g < best[0]:
                         best = (g, j, thr, m)
@@ -183,11 +204,11 @@ class CARTClassifier(object):
             node.leaf = _majority(y)
             return node
         g, j, v, m = self._best_split(X, y)
-        if len(y[m]) == 0 or len(y[~m]) == 0:
+        if j is None:
             node.leaf = _majority(y)
             return node
         node.feat = j
-        if self.categorical[j]:
+        if self.categorical_[j]:
             node.value = v
             node.lbl_l = "x%d=%s" % (j, v)
             node.lbl_r = "x%d!=%s" % (j, v)
@@ -205,13 +226,13 @@ class CARTClassifier(object):
         for row in X:
             node = self.root_
             while node.leaf is None:
-                if self.categorical[node.feat]:
+                if self.categorical_[node.feat]:
                     go_left = (row[node.feat] == node.value)
                 else:
                     go_left = (row[node.feat] <= node.thr)
                 node = node.left if go_left else node.right
             out.append(node.leaf)
-        return np.array(out, dtype=int)
+        return self.classes_[np.asarray(out, dtype=int)]
 
 
 class CARTRegressor(object):
@@ -222,9 +243,10 @@ class CARTRegressor(object):
         self.min_samples_split = min_samples_split
 
     def fit(self, X, y):
-        rng = np.random.RandomState(42)
         X = np.asarray(X, dtype=float)
         y = np.asarray(y, dtype=float)
+        if X.ndim != 2 or not len(X) or y.shape != (len(X),):
+            raise ValueError("X 必须为非空二维数组，y 必须为每个样本提供目标值")
         self.root_ = self._build(X, y, 0)
         return self
 
@@ -232,12 +254,14 @@ class CARTRegressor(object):
         best = (np.inf, None, None, 0.0, 0.0)  # (err, feat, thr, c1, c2)
         for j in range(X.shape[1]):
             order = np.argsort(X[:, j])
-            xs, ys = X[order, j], y[order]
+            xs = X[order, j]
             for i in range(len(xs) - 1):
                 if xs[i] == xs[i + 1]:
                     continue
-                thr = (xs[i] + xs[i + 1]) / 2.0
+                thr = _split_threshold(xs[i], xs[i + 1])
                 m = X[:, j] <= thr
+                if not m.any() or m.all():
+                    continue
                 c1 = np.mean(y[m])
                 c2 = np.mean(y[~m])
                 err = np.sum((y[m] - c1) ** 2) + np.sum((y[~m] - c2) ** 2)  # 书式5.21
@@ -252,6 +276,9 @@ class CARTRegressor(object):
             node.leaf = float(np.mean(y))
             return node
         err, j, thr, c1, c2 = self._best_split(X, y)
+        if j is None:
+            node.leaf = float(np.mean(y))
+            return node
         node.feat = j
         node.thr = thr
         node.lbl_l = "x%d<=%.3g" % (j, thr)

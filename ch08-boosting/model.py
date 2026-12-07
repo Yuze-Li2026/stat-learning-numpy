@@ -20,15 +20,18 @@ class DecisionStump(object):
         best = None
         for j in range(X.shape[1]):
             vals = np.unique(X[:, j])
-            if len(vals) < 2:
-                continue
-            thrs = 0.5 * (vals[:-1] + vals[1:])
+            thrs = 0.5 * vals[:-1] + 0.5 * vals[1:]
             for pol in (1.0, -1.0):                  # 优先 +1 极性
                 for s in thrs[::-1]:                 # 阈值降序：平局取较大阈值
                     pred = pol * np.where(X[:, j] <= s, 1.0, -1.0)
                     err = float(np.sum(D[pred != y]))
                     if best is None or err < best[0]:
                         best = (err, j, s, pol)
+        # 最后比较常量树桩，保留已有的非平凡切分平局规则。
+        for pol in (1.0, -1.0):
+            err = float(np.sum(D[y != pol]))
+            if best is None or err < best[0]:
+                best = (err, 0, np.inf, pol)
         self.err_ = best[0]
         self.feat_ = best[1]
         self.thr_ = best[2]
@@ -51,29 +54,37 @@ class AdaBoost(object):
         self.n_estimators = n_estimators
 
     def fit(self, X, y):
-        rng = np.random.RandomState(42)        # 接口约定：固定随机种子
         X = np.asarray(X, dtype=float)
         y = np.asarray(y, dtype=float)
+        if X.ndim != 2 or min(X.shape) == 0 or not np.isfinite(X).all():
+            raise ValueError("X 必须是非空且有限的二维数组")
+        if y.shape != (len(X),) or not np.isin(y, [-1, 1]).all():
+            raise ValueError("y 必须为每个样本提供 -1 或 +1 标签")
         n = len(X)
         D = np.ones(n) / n                     # 书式8.1 初值
         self.estimators_ = []
         self.alphas_ = []
         self.errs_ = []
+        self.default_label_ = 1 if y.sum() >= 0 else -1
         f = np.zeros(n)
         for _ in range(self.n_estimators):
             G = DecisionStump().fit(X, y, D)
             e = G.err_
-            if e <= 1e-12 or e >= 0.5:         # 无弱分类器可提升时停止
+            if e >= 0.5:                      # 无弱分类器可提升时停止
                 break
-            alpha = 0.5 * np.log((1.0 - e) / e)            # 书式8.2
-            D = D * np.exp(-alpha * y * G.predict(X))      # 书式8.4
-            D = D / D.sum()                                # 书式8.5
-            f = f + alpha * G.predict(X)
+            pred = G.predict(X)
+            if e == 0.0:
+                alpha = sum(self.alphas_) + 1.0  # 完美树桩在组合中占主导
+            else:
+                alpha = 0.5 * (np.log1p(-e) - np.log(e))  # 书式8.2
             self.estimators_.append(G)
             self.alphas_.append(alpha)
             self.errs_.append(e)
-            if np.all(np.sign(f) == y):        # 训练误差为 0 时提前停止（书例8.1 三轮即停）
+            f += alpha * pred
+            if e == 0.0 or np.all(np.sign(f) == y):
                 break
+            D *= np.exp(-alpha * y * pred)     # 书式8.4
+            D /= D.sum()                       # 书式8.5
         self.alphas_ = np.array(self.alphas_)
         self.errs_ = np.array(self.errs_)
         return self
@@ -87,7 +98,10 @@ class AdaBoost(object):
         return f
 
     def predict(self, X):
-        return np.sign(self.decision_function(X)).astype(int)
+        return self._labels(self.decision_function(X))
+
+    def _labels(self, scores):
+        return np.where(scores == 0, self.default_label_, np.sign(scores)).astype(int)
 
     def staged_predict(self, X):
         """每一轮之后组合分类器的预测（画误差曲线用）。"""
@@ -96,5 +110,5 @@ class AdaBoost(object):
         outs = []
         for a, G in zip(self.alphas_, self.estimators_):
             f += a * G.predict(X)
-            outs.append(np.sign(f).astype(int))
+            outs.append(self._labels(f))
         return outs

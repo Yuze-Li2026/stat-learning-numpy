@@ -1,25 +1,21 @@
 # -*- coding: utf-8 -*-
 """第15章 奇异值分解 demo：书例15.1 + astronaut 图像压缩。"""
-import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # 引入 common
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.ticker import LogFormatter
 
-plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
-plt.rcParams["axes.unicode_minus"] = False
+from common.plotting import figure_dir, plt  # noqa: E402
 
 from common.datasets import download_and_cache   # noqa: E402
 from model import SVD                            # noqa: E402
 
 
 def main():
-    os.makedirs("fig", exist_ok=True)
+    fig_dir = figure_dir(__file__)
 
     # ---- 《统计学习方法》例15.1 ----
     A = np.array([[1.0, 1.0], [2.0, 2.0], [0.0, 0.0]])
@@ -74,7 +70,7 @@ def main():
         ax.imshow(rec, cmap="gray")
         ax.set_title("k=%d（压缩比~%.0f:1，误差 %.1e）" % (k, ratio, err))
         ax.axis("off")
-    fig.savefig("fig/svd_compression_grid.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "svd_compression_grid.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     fig, axes = plt.subplots(1, 2, figsize=(11, 4))
@@ -82,6 +78,7 @@ def main():
     ax.semilogy(np.arange(1, len(s_full) + 1), s_full, "b-", label="np.linalg.svd")
     ax.semilogy(np.arange(1, k_full + 1), svd_img.S_, "r--", lw=1.5,
                 label="幂法（前 %d）" % k_full)
+    ax.yaxis.set_major_formatter(LogFormatter())
     ax.set_xlabel("奇异值序号")
     ax.set_ylabel("奇异值（对数）")
     ax.legend()
@@ -91,7 +88,7 @@ def main():
     ax.set_xlabel("截断阶数 k")
     ax.set_ylabel("相对重构误差")
     ax.set_title("截断 SVD 重构误差随 k 变化")
-    fig.savefig("fig/svd_singular_values.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "svd_singular_values.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(6.5, 4))
@@ -99,7 +96,7 @@ def main():
     ax.set_xlabel("截断阶数 k")
     ax.set_ylabel("相对重构误差")
     ax.set_title("重构误差曲线")
-    fig.savefig("fig/svd_recon_error.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "svd_recon_error.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
 

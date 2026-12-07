@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 """第20章 LDA demo：20 Newsgroups 子集（缓存 data/20news/）上的 collapsed Gibbs。"""
-import os
 import re
 import sys
 import tarfile
@@ -9,13 +8,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # 引入 common
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 
-plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
-plt.rcParams["axes.unicode_minus"] = False
+from common.plotting import figure_dir, plt  # noqa: E402
 
 from common.datasets import download_and_cache   # noqa: E402
 from model import LDA                            # noqa: E402
@@ -63,7 +58,7 @@ def load_20news(per_class=60, vocab_size=500):
 
 
 def main():
-    os.makedirs("fig", exist_ok=True)
+    fig_dir = figure_dir(__file__)
     corpus, labels, vocab = load_20news()
     print("文档数=%d，词表=%d" % (len(corpus), len(vocab)))
 
@@ -87,7 +82,7 @@ def main():
         ax.set_yticklabels(words, fontsize=9)
         ax.set_title("主题 %d" % k)
     fig.suptitle("LDA 学习到的主题-词分布 top-10")
-    fig.savefig("fig/lda_top_topics.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "lda_top_topics.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # ---- 文档-主题分布（单纯形散点，按真实类别着色） ----
@@ -104,7 +99,7 @@ def main():
     ax.set_ylabel("P(z2|d)")
     ax.legend()
     ax.set_title("文档-主题分布单纯形散点（按真实类别着色）")
-    fig.savefig("fig/lda_doc_topics.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "lda_doc_topics.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # ---- 困惑度曲线 ----
@@ -113,7 +108,7 @@ def main():
     ax.set_xlabel("Gibbs 迭代次数")
     ax.set_ylabel("困惑度")
     ax.set_title("LDA 困惑度随迭代下降")
-    fig.savefig("fig/lda_perplexity.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "lda_perplexity.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
 

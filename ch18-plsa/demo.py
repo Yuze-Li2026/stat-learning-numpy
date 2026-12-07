@@ -1,18 +1,13 @@
 # -*- coding: utf-8 -*-
 """第18章 概率潜在语义分析 demo：合成语料（4 主题 × 9 文档）EM 学习。"""
-import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # 引入 common
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 
-plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
-plt.rcParams["axes.unicode_minus"] = False
+from common.plotting import figure_dir, plt  # noqa: E402
 
 from model import PLSA   # noqa: E402
 
@@ -46,7 +41,7 @@ def gen_corpus():
 
 
 def main():
-    os.makedirs("fig", exist_ok=True)
+    fig_dir = figure_dir(__file__)
     X = gen_corpus()
 
     # ---- PLSA EM 学习 ----
@@ -68,7 +63,7 @@ def main():
     ax.set_yticklabels(["主题 %d" % k for k in range(4)])
     fig.colorbar(im)
     ax.set_title("PLSA 学习的 P(w|z) 热图（4 主题）")
-    fig.savefig("fig/plsa_topic_words.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "plsa_topic_words.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # ---- 文档-主题分布堆叠条形图 ----
@@ -84,7 +79,7 @@ def main():
     ax.set_ylabel("P(z|d)")
     ax.legend(fontsize=8)
     ax.set_title("文档-主题分布 P(z|d)")
-    fig.savefig("fig/plsa_doc_topics.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "plsa_doc_topics.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # ---- 对数似然收敛 ----
@@ -93,7 +88,7 @@ def main():
     ax.set_xlabel("EM 迭代次数")
     ax.set_ylabel("对数似然")
     ax.set_title("PLSA EM 对数似然单调收敛")
-    fig.savefig("fig/plsa_loglik.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "plsa_loglik.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
 

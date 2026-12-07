@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 """第17章 潜在语义分析 demo：20 Newsgroups 子集（缓存 data/20news/）。"""
-import os
 import sys
 import tarfile
 from collections import defaultdict
@@ -8,13 +7,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # 引入 common
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 
-plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
-plt.rcParams["axes.unicode_minus"] = False
+from common.plotting import figure_dir, plt  # noqa: E402
 
 from common.datasets import download_and_cache   # noqa: E402
 from model import LSA                            # noqa: E402
@@ -45,7 +40,7 @@ def load_20news_subset(per_class=120):
 
 
 def main():
-    os.makedirs("fig", exist_ok=True)
+    fig_dir = figure_dir(__file__)
     docs, labels = load_20news_subset()
 
     # ---- LSA：3 个潜在语义主题 ----
@@ -63,7 +58,7 @@ def main():
     ax.set_ylabel("奇异值（对数）")
     ax.legend()
     ax.set_title("词频矩阵奇异值衰减")
-    fig.savefig("fig/lsa_singular_values.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "lsa_singular_values.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # ---- 文档在潜在语义空间的散点 ----
@@ -76,7 +71,7 @@ def main():
     ax.set_ylabel("潜在语义维 2")
     ax.legend()
     ax.set_title("文档在 LSA 空间的前两维投影（按类别着色）")
-    fig.savefig("fig/lsa_doc_embedding.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "lsa_doc_embedding.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # ---- 查询检索 ----
@@ -91,7 +86,7 @@ def main():
     ax.set_xticklabels(names, rotation=30, fontsize=8)
     ax.set_ylabel("余弦相似度")
     ax.set_title("查询“%s”的 top-8 相似文档（按类别着色）" % query_text)
-    fig.savefig("fig/lsa_query_similarity.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "lsa_query_similarity.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
     print("查询 top-8 文档的类别:", [CN_NAMES[c] for c in hit_labels])
 

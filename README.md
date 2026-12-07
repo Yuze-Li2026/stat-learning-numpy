@@ -39,27 +39,37 @@
 
 ## 安装与运行
 
+使用 Python 3.6 或更高版本。建议在虚拟环境中安装依赖。
+
 ```bash
-pip install -r requirements.txt
-cd ch02-perceptron
-python demo.py
+python -m pip install -r requirements.txt
+python run_demos.py --list
+python run_demos.py ch02-perceptron ch03-knn
+python run_demos.py --output-dir demo-output
 ```
 
-生成的图片位于各章 `fig/` 目录；demo 末尾会打印关键指标（准确率、对数似然等）。
+省略章节名会运行全部示例。默认把图片写入各章 `fig/`；上例最后一条命令会把图片写入 `demo-output/<章节目录>/`。也可以直接运行 `python ch02-perceptron/demo.py`。每个示例会在终端打印关键指标，批量运行时如有失败会汇总章节名并返回非零退出码。
+
+中文图表使用系统字体。若图中文字显示为方框，可安装 Noto Sans CJK SC 或微软雅黑后重跑。
+
+## 回归测试
+
+```bash
+python -W error::RuntimeWarning -m unittest discover -s tests
+```
 
 ## 接口约定
 
 - 监督模型：`fit(X, y)` / `predict(X)`，部分模型另提供 `predict_proba(X)`
 - 无监督与序列模型：`fit(X, y=None)` / `predict(X)`（返回聚类标签 / 状态序列 / 排序结果等）
 - 降维模型：`fit(X)` / `transform(X)`
-- 随机种子：所有随机性一律使用 `np.random.RandomState(42)`，不使用全局随机状态
+- 随机算法使用局部的 `np.random.RandomState(42)`，不使用全局随机状态
 
 ## 数据集
 
-使用官方公开数据集，下载后缓存至 `data/`，缓存命中即跳过下载：
+仓库自带全部示例所需的公开数据缓存，可以离线运行。缓存缺失时，示例会先下载再写入 `data/`：
 
 - UCI Iris（`data/iris/`）
-- MNIST（`data/mnist/`，ossci 镜像）
 - 20 Newsgroups（`data/20news/`）
 - scikit-image astronaut 图像（`data/skimage/`）
 - Newman network data: Zachary karate club（`data/karate/`）

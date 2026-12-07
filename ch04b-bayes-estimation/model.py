@@ -21,7 +21,8 @@ class BayesNaiveBayes(object):
         self.lam = lam
 
     def fit(self, X, y):
-        rng = np.random.RandomState(42)         # 接口约定：固定随机种子
+        if not np.isfinite(self.lam) or self.lam < 0:
+            raise ValueError("lam 必须为有限非负数")
         X = np.asarray(X)
         y = np.asarray(y)
         self.classes_ = np.unique(y)
@@ -49,9 +50,12 @@ class BayesNaiveBayes(object):
         for ci in range(len(self.classes_)):
             lp = np.log(self.priors_[ci]) + np.zeros(n)
             for j in range(X.shape[1]):
-                lp += np.array([np.log(self.cond_.get((ci, j, xv), 1e-300))
-                                for xv in X[:, j]])
+                with np.errstate(divide="ignore"):
+                    lp += np.log([self.cond_.get((ci, j, xv), 1e-300)
+                                  for xv in X[:, j]])
             logp[:, ci] = lp
+        # 无平滑时，未见过的取值组合可能令所有类别的联合概率为零。
+        logp[np.isneginf(logp).all(axis=1)] = np.log(self.priors_)
         return logp
 
     def predict_proba(self, X):

@@ -45,7 +45,7 @@ $$\min_{j,s}\left[ \min_{c_1}\sum_{x_i\in R_1}(y_i-c_1)^2 + \min_{c_2}\sum_{x_i\
 - `ID3Tree(max_depth, min_samples_split, eps)` / `C45Tree(...)`：离散特征；`fit(X,y)`/`predict(X)`，`_info_gain` 可直接计算书式5.6。
 - `CARTClassifier(max_depth, min_samples_split, categorical)`：`categorical` 指定每特征是否离散。
 - `CARTRegressor(max_depth, min_samples_split)`：叶结点输出均值。
-- 随机种子：`fit` 内使用 `np.random.RandomState(42)`。
+- ID3 与 C4.5 遇到训练中未见过的类别取值时，返回当前结点的多数类别。
 
 ## 5. 数据集与实验
 

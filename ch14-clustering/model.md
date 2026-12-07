@@ -21,7 +21,7 @@
 - `KMeans(n_clusters, n_iter, tol)`：`fit(X, y=None)`/`predict(X)`；属性 `cluster_centers_`、`labels_`、`inertia_history_`。
 - `Agnes()`：`fit(X, y=None)`/`predict(X=None, n_clusters=2)`（截断标签）；属性 `merge_history_`（合并历史，供画树状图）。
 - `Dbscan(eps, min_samples)`：`fit(X, y=None)`/`predict(X)`；噪声标为 -1。
-- 随机种子：`fit` 内使用 `np.random.RandomState(42)`。
+- KMeans 使用 `np.random.RandomState(42)` 初始化。若某一簇没有分配到样本，则保留其上轮质心。
 
 ## 5. 数据集与实验
 

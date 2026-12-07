@@ -1,18 +1,13 @@
 # -*- coding: utf-8 -*-
 """第14章 聚类方法 demo：Iris（KMeans/AGNES）+ moons（KMeans vs DBSCAN）。"""
-import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # 引入 common
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 
-plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
-plt.rcParams["axes.unicode_minus"] = False
+from common.plotting import figure_dir, plt  # noqa: E402
 
 from common.datasets import load_iris          # noqa: E402
 from model import KMeans, Agnes, Dbscan        # noqa: E402
@@ -56,7 +51,7 @@ def draw_dendrogram(ax, merge_history, n):
 
 
 def main():
-    os.makedirs("fig", exist_ok=True)
+    fig_dir = figure_dir(__file__)
     X, y, names = load_iris()
     X = X[:, :2]
 
@@ -83,7 +78,7 @@ def main():
     ax.set_xlabel("迭代次数")
     ax.set_ylabel("平方距离和（惯性）")
     ax.set_title("KMeans 损失收敛")
-    fig.savefig("fig/kmeans_iris.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "kmeans_iris.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # ---- AGNES 层次聚类（书14.2）----
@@ -98,7 +93,7 @@ def main():
 
     fig, ax = plt.subplots(figsize=(10, 4.5))
     draw_dendrogram(ax, ag.merge_history_, len(X))
-    fig.savefig("fig/agnes_dendrogram.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "agnes_dendrogram.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # ---- moons：KMeans vs DBSCAN ----
@@ -115,7 +110,7 @@ def main():
         ax.set_title(tt)
         ax.legend(fontsize=8)
     fig.suptitle("双半环数据：KMeans 无法分开，DBSCAN 按密度正确分离")
-    fig.savefig("fig/kmeans_moons.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "kmeans_moons.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
 

@@ -3,6 +3,7 @@
 
 参考：《统计学习方法》(第2版) 第17章。
 """
+from collections import Counter
 import re
 
 import numpy as np
@@ -29,32 +30,36 @@ class LSA(object):
         self.n_topics = n_topics
         self.weighting = weighting
 
-    def _build_matrix(self, docs):
-        if not hasattr(self, "vocab_"):           # 首次构建词典
-            freq = {}
-            for d in docs:
-                for w in tokenize(d):
-                    freq[w] = freq.get(w, 0) + 1
-            self.vocab_ = [w for w, _ in
-                           sorted(freq.items(), key=lambda kv: -kv[1])]
-        wid = {w: i for i, w in enumerate(self.vocab_)}
-        X = np.zeros((len(docs), len(self.vocab_)))
-        for i, d in enumerate(docs):
-            for w in tokenize(d):
-                if w in wid:
-                    X[i, wid[w]] += 1
-        if self.weighting == "tfidf":
-            df = (X > 0).sum(axis=0)
-            idf = np.log((len(docs) + 1.0) / (df + 1.0)) + 1.0
-            X = X * idf[None, :]
+    @staticmethod
+    def _term_counts(tokenized, word_indices):
+        X = np.zeros((len(tokenized), len(word_indices)))
+        for i, words in enumerate(tokenized):
+            for word, count in Counter(words).items():
+                if word in word_indices:
+                    X[i, word_indices[word]] = count
         return X
 
     def fit(self, docs, y=None):
-        rng = np.random.RandomState(42)          # 接口约定：固定随机种子
-        self.docs_ = list(docs)
-        self.X_ = self._build_matrix(self.docs_)
-        U, S, Vt = np.linalg.svd(self.X_, full_matrices=False)
+        if self.weighting not in ("tf", "tfidf"):
+            raise ValueError("weighting 仅支持 tf / tfidf")
+        if not isinstance(self.n_topics, (int, np.integer)) or self.n_topics < 1:
+            raise ValueError("n_topics 必须为正整数")
+        docs = list(docs)
+        tokenized = [tokenize(doc) for doc in docs]
+        freq = Counter(word for words in tokenized for word in words)
+        if not freq:
+            raise ValueError("训练语料中没有可用词项")
+        vocab = sorted(freq, key=freq.get, reverse=True)
+        word_indices = {word: i for i, word in enumerate(vocab)}
+        X = self._term_counts(tokenized, word_indices)
+        idf = np.ones(len(vocab))
+        if self.weighting == "tfidf":
+            idf = np.log((len(docs) + 1.0) / ((X > 0).sum(axis=0) + 1.0)) + 1.0
+            X *= idf
+        U, S, Vt = np.linalg.svd(X, full_matrices=False)
         k = min(self.n_topics, len(S))
+        self.docs_, self.vocab_, self.X_ = docs, vocab, X
+        self._word_indices, self.idf_ = word_indices, idf
         self.U_ = U[:, :k]
         self.S_ = S[:k]
         self.Vt_ = Vt[:k]
@@ -64,7 +69,8 @@ class LSA(object):
         """文档到潜在语义空间（docs=None 时返回训练文档表示 U_k S_k）。"""
         if docs is None:
             return self.U_ * self.S_[None, :]
-        X = self._build_matrix(list(docs))
+        X = self._term_counts([tokenize(doc) for doc in docs], self._word_indices)
+        X *= self.idf_
         return np.dot(X, self.Vt_.T)
 
     def _cosine(self, a, b):
@@ -74,8 +80,6 @@ class LSA(object):
 
     def query(self, text, topn=5):
         """余弦相似度检索最近文档，返回 [(文档下标, 相似度)]。"""
-        q = self._build_matrix([text])
-        qv = np.dot(q, self.Vt_.T)
-        sims = self._cosine(qv, self.U_ * self.S_[None, :])[0]
+        sims = self._cosine(self.transform([text]), self.transform())[0]
         idx = np.argsort(sims)[::-1][:topn]
         return [(int(i), float(sims[i])) for i in idx]

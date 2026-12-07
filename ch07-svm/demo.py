@@ -1,25 +1,20 @@
 # -*- coding: utf-8 -*-
 """第7章 支持向量机 demo：书例7.1 + Iris 二分类（线性/RBF 核）。"""
-import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # 引入 common
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 
-plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
-plt.rcParams["axes.unicode_minus"] = False
+from common.plotting import figure_dir, plt  # noqa: E402
 
 from common.datasets import load_iris   # noqa: E402
 from model import SVM                   # noqa: E402
 
 
 def main():
-    os.makedirs("fig", exist_ok=True)
+    fig_dir = figure_dir(__file__)
 
     # ---- 《统计学习方法》例7.1：三点线性可分 ----
     Xb = np.array([[3.0, 3.0], [4.0, 3.0], [1.0, 1.0]])
@@ -46,7 +41,7 @@ def main():
     ax.set_ylim(0.5, 4.0)
     ax.legend(fontsize=8)
     ax.set_title("书例7.1：最大间隔分离超平面")
-    fig.savefig("fig/svm_book_example.png", dpi=150, bbox_inches="tight")
+    fig.savefig(str(fig_dir / "svm_book_example.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # ---- Iris 二分类（versicolor vs virginica，前两特征）----
@@ -85,7 +80,7 @@ def main():
         ax.legend(fontsize=8)
         ax.set_title("SVM %s 核（acc=%.3f，支持向量 %d）"
                      % (kernel, acc, len(m.support_vectors_)))
-        fig.savefig("fig/svm_iris_%s.png" % kernel, dpi=150, bbox_inches="tight")
+        fig.savefig(str(fig_dir / ("svm_iris_%s.png" % kernel)), dpi=150, bbox_inches="tight")
         plt.close(fig)
 
 

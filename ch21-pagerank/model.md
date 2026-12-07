@@ -16,6 +16,8 @@ $$R = d M^T R + \frac{1-d}{n}\mathbf{1} \tag{21.23}$$
 
 $R$ 满足平稳分布方程，且各分量之和为 1。通常取 $d=0.85$。
 
+对于没有出边的结点，令其转移矩阵对应行均匀分布到所有结点，使转移保持总概率为 1。
+
 ## 3. 幂法计算（书21.4，算法21.1）
 
 任取初始向量 $R_0$（一般取均匀分布 $1/n$，书21.2 假设），迭代
@@ -27,7 +29,6 @@ $$R_{t+1} = d M^T R_t + \frac{1-d}{n}\mathbf{1}$$
 ## 4. 代码接口
 
 - `PageRank(damping=0.85, tol, max_iter)`：`fit(adjacency, y=None)`/`predict()`（返回 PageRank 向量）；属性 `ranks_`、`M_`（随机转移矩阵）、`residual_history_`。
-- 随机种子：`fit` 内使用 `np.random.RandomState(42)`（幂迭代本身确定性）。
 
 ## 5. 数据集与实验
 

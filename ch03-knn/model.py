@@ -3,12 +3,17 @@
 
 参考：《统计学习方法》(第2版) 第3章。
 """
+import heapq
+
 import numpy as np
 
 
 def _minkowski(X, x, p=2):
     """闵可夫斯基距离（书式3.1），p=2 为欧氏距离。"""
-    return np.sum(np.abs(X - x) ** p, axis=1) ** (1.0 / p)
+    diff = np.abs(X - x)
+    if p == np.inf:
+        return diff.max(axis=1)
+    return np.sum(diff ** p, axis=1) ** (1.0 / p)
 
 
 class KNN(object):
@@ -23,8 +28,15 @@ class KNN(object):
 
     def fit(self, X, y):
         """惰性学习：仅保存训练样本。"""
-        self.X_ = np.asarray(X, dtype=float)
-        self.y_ = np.asarray(y)
+        X = np.asarray(X, dtype=float)
+        y = np.asarray(y)
+        if X.ndim != 2 or min(X.shape) == 0 or y.shape != (len(X),):
+            raise ValueError("X 必须是非空的二维数组，y 必须为每个样本提供一个标签")
+        if not isinstance(self.k, (int, np.integer)) or self.k < 1:
+            raise ValueError("k 必须为正整数")
+        if not self.p >= 1:
+            raise ValueError("p 必须不小于 1")
+        self.X_, self.y_ = X, y
         return self
 
     def predict(self, X):
@@ -33,7 +45,7 @@ class KNN(object):
         out = np.empty(len(X), dtype=self.y_.dtype)
         for i in range(len(X)):
             d = _minkowski(self.X_, X[i], self.p)
-            idx = np.argsort(d)[:self.k]
+            idx = np.argsort(d, kind="mergesort")[:self.k]
             vals, counts = np.unique(self.y_[idx], return_counts=True)
             out[i] = vals[np.argmax(counts)]
         return out
@@ -54,9 +66,13 @@ class KDTree(object):
 
     def fit(self, X, y=None):
         """构造 kd 树。X: (n, d)。"""
-        rng = np.random.RandomState(42)          # 保持统一接口的随机种子约定
-        self.X = np.asarray(X, dtype=float)
-        self.y = None if y is None else np.asarray(y)
+        X = np.asarray(X, dtype=float)
+        y = None if y is None else np.asarray(y)
+        if X.ndim != 2 or min(X.shape) == 0 or not np.isfinite(X).all():
+            raise ValueError("X 必须是非空且有限的二维数组")
+        if y is not None and y.shape != (len(X),):
+            raise ValueError("y 必须为每个样本提供一个标签")
+        self.X, self.y = X, y
         self.root = self._build(np.arange(len(self.X)))
         return self
 
@@ -77,35 +93,41 @@ class KDTree(object):
 
     def query(self, x, k=1):
         """最近邻搜索（书算法3.4，带回溯检查）。返回 [(dist, 训练样本下标)]。"""
+        if self.root is None:
+            raise ValueError("请先调用 fit 构造 kd 树")
         x = np.asarray(x, dtype=float)
+        if x.shape != (self.X.shape[1],) or not np.isfinite(x).all():
+            raise ValueError("x 必须是与训练特征维数一致的有限向量")
+        if not isinstance(k, (int, np.integer)) or k < 1:
+            raise ValueError("k 必须为正整数")
         best = []
         self._search(self.root, x, k, best)
-        best.sort()
-        return [(d, i) for d, i in best[:k]]
+        return [(float(np.sqrt(-d2)), -i) for d2, i in sorted(best, reverse=True)]
 
     def _search(self, node, x, k, best):
         if node is None:
             return
-        d = float(np.sqrt(np.sum((self.X[node.idx] - x) ** 2)))
+        diff = x - self.X[node.idx]
+        d2 = float(np.dot(diff, diff))
+        entry = (-d2, -node.idx)
         if len(best) < k:
-            best.append((d, node.idx))
-        else:
-            worst = max(best, key=lambda t: t[0])
-            if d < worst[0]:
-                best.remove(worst)
-                best.append((d, node.idx))
-        axis = node.axis
-        if x[axis] <= self.X[node.idx, axis]:
+            heapq.heappush(best, entry)
+        elif entry > best[0]:
+            heapq.heapreplace(best, entry)
+        offset = diff[node.axis]
+        if offset <= 0:
             near, far = node.left, node.right
         else:
             near, far = node.right, node.left
         self._search(near, x, k, best)
-        worst_d = max(t[0] for t in best)
-        # 书3.3.2：若与切分超平面距离小于当前最近距离，则另一子树可能存在更近点
-        if abs(x[axis] - self.X[node.idx, axis]) < worst_d:
+        # 候选未满时不能剪枝；等距时仍要检查另一侧有无更小的样本下标。
+        if len(best) < k or offset ** 2 <= -best[0][0]:
             self._search(far, x, k, best)
 
     def predict(self, X):
         """用 1 近邻标注（演示用）。"""
+        if self.y is None:
+            raise ValueError("调用 predict 之前须用 fit(X, y) 提供标签")
         X = np.asarray(X, dtype=float)
-        return np.array([self.y[self.query(x, 1)[0][1]] for x in X])
+        return np.array([self.y[self.query(x, 1)[0][1]] for x in X],
+                        dtype=self.y.dtype)

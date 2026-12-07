@@ -9,7 +9,7 @@ import numpy as np
 def _logsumexp(z, axis=None, keepdims=False):
     m = np.max(z, axis=axis, keepdims=True)
     out = m + np.log(np.sum(np.exp(z - m), axis=axis, keepdims=True))
-    if not keepdims and axis is not None:
+    if not keepdims:
         out = np.squeeze(out, axis=axis)
     return out
 
