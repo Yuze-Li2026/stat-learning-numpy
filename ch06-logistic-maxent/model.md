@@ -28,7 +28,7 @@ $$P_w(y|x) = \frac{\exp\left(\sum_i w_i f_i(x,y)\right)}{Z_w(x)} \tag{6.22}$$
 - **改进迭代尺度算法 IIS（书6.3.1 算法6.1）**：对每个特征求解
   $$\sum_{x,y}\tilde P(x)P_w(y|x) f_i(x,y)\exp(\delta_i f^{\#}(x,y)) = \mathbb{E}_{\tilde P}[f_i] \tag{6.34}$$
   再 $w_i \leftarrow w_i + \delta_i$（式6.35）。要求特征非负（0/1 指示特征），用二分法求根。
-- **拟牛顿法 BFGS/L-BFGS（书6.3.2）**：用梯度 + 近似海森逆矩阵；本实现为自实现 L-BFGS（two-loop recursion + Armijo 回溯线搜索）。
+- **拟牛顿法 BFGS/L-BFGS（书6.3.2）**：用负对数似然的曲率估计逆海森矩阵，通过双循环递推和 Armijo 回溯线搜索更新参数。
 
 ## 4. 代码接口
 

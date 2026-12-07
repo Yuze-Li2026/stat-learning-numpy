@@ -63,6 +63,33 @@ class ModelTests(unittest.TestCase):
         regressor = module.CARTRegressor().fit([[2], [2]], [1, 4])
         np.testing.assert_allclose(regressor.predict([[2]]), [2.5])
 
+    def test_maxent_bfgs_reaches_known_bernoulli_optimum(self):
+        MaxEnt = chapter_model("ch06-logistic-maxent").MaxEnt
+        labels = [0] * 9 + [1]
+        features = [lambda x, current: 0.1 * (current == 1)]
+        model = MaxEnt(max_iter=8).fit([[0]] * len(labels), labels, features)
+        self.assertAlmostEqual(model.predict_proba([[0]])[0, 1], 0.1, places=6)
+        self.assertTrue(np.all(np.diff(model.loglik_history_) >= -1e-12))
+
+    def test_svm_retries_unusable_pairs_and_satisfies_margin_conditions(self):
+        SVM = chapter_model("ch07-svm").SVM
+        X = [[-5, 7], [1, 3], [-1, -6], [-8, 0]]
+        y = np.array([-1, 1, -1, -1])
+        model = SVM(C=10, tol=1e-5).fit(X, y)
+        margins = y * model.decision_function(X)
+        np.testing.assert_array_equal(model.predict(X), y)
+        self.assertAlmostEqual(np.dot(model.alpha_, y), 0.0)
+        self.assertTrue(np.all(margins >= 1 - 2e-5))
+        np.testing.assert_allclose(margins[model.alpha_ > 0], 1.0, atol=2e-5)
+
+    def test_svm_uses_box_boundary_for_duplicate_points_with_opposite_labels(self):
+        SVM = chapter_model("ch07-svm").SVM
+        for kernel in ("linear", "rbf"):
+            model = SVM(kernel=kernel, C=1e-8).fit([[1], [1]], [-1, 1])
+            np.testing.assert_array_equal(model.alpha_, [1e-8, 1e-8])
+            np.testing.assert_array_equal(model.predict([[1]]), [1])
+            self.assertEqual(len(model.support_vectors_), 2)
+
     def test_adaboost_keeps_a_perfect_stump(self):
         ada = chapter_model("ch08-boosting").AdaBoost()
         for X, y in (([[0], [1]], [-1, 1]), ([[5], [5]], [-1, -1])):
@@ -103,6 +130,14 @@ class ModelTests(unittest.TestCase):
         model = CRF(max_iter=0).fit([[0, 0]], [[0, 1]], features)
         self.assertAlmostEqual(model.logZ([0, 0]), np.log(4))
         self.assertAlmostEqual(model.log_prob([0, 0], [0, 1]), -np.log(4))
+
+    def test_crf_lbfgs_reaches_known_bernoulli_optimum(self):
+        CRF = chapter_model("ch11-crf").LinearChainCRF
+        labels = [[0]] * 9 + [[1]]
+        features = [lambda prev, cur, x, i: 0.1 * (cur == 1)]
+        model = CRF(max_iter=8).fit([[0]] * len(labels), labels, features)
+        self.assertAlmostEqual(np.exp(model.log_prob([0], [1])), 0.1, places=6)
+        self.assertTrue(np.all(np.diff(model.loglik_history_) >= -1e-12))
 
     def test_kmeans_duplicate_rows_and_final_labels(self):
         KMeans = chapter_model("ch14-clustering").KMeans

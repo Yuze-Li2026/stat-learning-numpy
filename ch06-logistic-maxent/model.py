@@ -181,7 +181,6 @@ class MaxEnt(object):
     def _bfgs(self, F, kt, E, n):
         w = np.zeros(len(E))
         s_list, y_list = [], []
-        g = np.zeros(len(E))
         for _ in range(self.max_iter):
             P = self._P_w(w, F)
             ll = self._loglik(P, kt, n)
@@ -206,11 +205,9 @@ class MaxEnt(object):
             if not ok:
                 s_list, y_list = [], []
                 continue
-            wn = w + step * d
-            Pn = self._P_w(wn, F)
             gn = self._grad(Pn, F, E, n)
             s_list.append(wn - w)
-            y_list.append(gn - g)
+            y_list.append(g - gn)                     # 使用负对数似然的曲率
             if len(s_list) > self.memory:
                 s_list.pop(0)
                 y_list.pop(0)

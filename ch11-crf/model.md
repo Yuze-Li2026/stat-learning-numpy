@@ -22,7 +22,7 @@ $$P(Y_{i-1}=a, Y_i=b|x) = \alpha_{i-1}(a) M_i(a,b) \beta_i(b) / Z(x)$$
 
 $$\frac{\partial L}{\partial w_k} = \sum_{x,y}\tilde P(x,y)\sum_i f_k(y_{i-1},y_i,x,i) - \sum_x \tilde P(x)\sum_y P_w(y|x)\sum_i f_k(y_{i-1},y_i,x,i)$$
 
-学习算法：改进迭代尺度 IIS（书算法11.1）或拟牛顿法 BFGS（书算法11.2）。本实现用**自实现 L-BFGS**（two-loop recursion + Armijo 回溯线搜索，含曲率退化与方向保护）。
+学习算法：改进迭代尺度 IIS（书算法11.1）或拟牛顿法 BFGS（书算法11.2）。本实现使用 L-BFGS，以负对数似然的曲率估计逆海森矩阵，通过双循环递推和 Armijo 回溯线搜索更新参数。
 
 ## 4. 预测：维特比（书11.5，算法11.3）
 

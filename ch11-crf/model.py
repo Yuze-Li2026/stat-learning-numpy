@@ -133,7 +133,7 @@ class LinearChainCRF(object):
             ok = False
             while step > 1e-16:
                 wn = w + step * d
-                lln, _ = self._loglik(Fs, Ys, wn)
+                lln, gn = self._loglik(Fs, Ys, wn)
                 if lln >= ll + 1e-4 * step * float(np.dot(g, d)):
                     ok = True
                     break
@@ -141,10 +141,8 @@ class LinearChainCRF(object):
             if not ok:
                 s_list, y_list = [], []
                 continue
-            wn = w + step * d
-            _, gn = self._loglik(Fs, Ys, wn)
             s_list.append(wn - w)
-            y_list.append(gn - g)
+            y_list.append(g - gn)                       # 使用负对数似然的曲率
             if len(s_list) > self.memory:
                 s_list.pop(0)
                 y_list.pop(0)

@@ -34,18 +34,20 @@ $$K(x,z) = \exp\left(-\frac{\|x-z\|^2}{2\sigma^2}\right) = \exp(-\gamma\|x-z\|^2
 
 每次优化两个变量 $\alpha_i, \alpha_j$（书7.4.1）：解析解 $\alpha_j^{new} = \alpha_j + y_j(E_i-E_j)/\eta$（书式7.106，$\eta$ 见式7.107），按 $[L,H]$ 剪辑（书式7.108），$\alpha_i^{new}$ 由式7.109 得；阈值 $b$ 按式7.115/7.116 更新。外循环用 KKT 条件（式7.111-7.113）与 $|E_i-E_j|$ 最大启发式选点。
 
+首选配对无法更新时，按误差差值继续尝试其他样本。若配对方向的曲率为零，则按对偶目标的斜率选择可行区间的端点。
+
 ## 6. 代码接口
 
-`SVM(C=1.0, kernel="linear"|"rbf", gamma=1.0, tol=1e-3, max_passes=10)`
+`SVM(C=1.0, kernel="linear"|"rbf", gamma=1.0, tol=1e-3, max_passes=10, max_iter=1000)`
 
 - `fit(X, y)`（y∈{+1,-1}）/`predict(X)`/`decision_function(X)`；
 - 属性：`support_vectors_`、`alpha_`、`b_`、`w_`（线性核）。
-- 随机种子：`fit` 内使用 `np.random.RandomState(42)`。
+- 连续 `max_passes` 轮无更新或扫描满 `max_iter` 轮时停止。预测分数恰好为零时返回 +1。
 
 ## 7. 数据集与实验
 
 - 书例7.1：三点数据集，SMO 解出 $w=(0.5,0.5)$、$b=-2$、支持向量 $x_1=(3,3), x_3=(1,1)$，与书中完全一致。
-- Iris（versicolor vs virginica，前两特征，70/30）：线性核与 RBF 核（γ=0.5）测试准确率均 0.667（该二分类在该二维特征上高度重叠）。
+- Iris（versicolor vs virginica，前两特征，70/30）：线性核与 RBF 核（γ=0.5）测试准确率均 0.767。
 
 ## 8. 图
 
