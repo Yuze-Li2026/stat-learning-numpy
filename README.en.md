@@ -10,6 +10,18 @@ Every chapter directory includes:
 - `model.md`: mathematical formulation, derivation notes, algorithm steps, and experimental results
 - Offline-ready public dataset cache (`data/`: UCI Iris, 20 Newsgroups, scikit-image astronaut, Zachary's Karate Club) + `unittest` regression suite.
 
+![Statistical Learning 19-Chapter Map](assets/stat-learning-map.svg)
+
+## Real Experimental Plot Gallery
+
+Every chapter ships with real matplotlib plots under `fig/` (59 figures total); four highlights below:
+
+| RBF Kernel SVM (Ch. 07) | EM / Gaussian Mixture Model (Ch. 09) |
+| :---: | :---: |
+| ![RBF SVM](ch07-svm/fig/svm_iris_rbf.png) | ![EM GMM](ch09-em/fig/em_gmm_iris.png) |
+| **SVD Image Compression (Ch. 15)** | **Zachary Karate Club PageRank (Ch. 21)** |
+| ![SVD Compression](ch15-svd/fig/svd_compression_grid.png) | ![PageRank](ch21-pagerank/fig/pagerank_karate.png) |
+
 ## Implemented Chapters (19 Models)
 
 | Directory | Textbook Chapter | Core Algorithms |

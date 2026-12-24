@@ -10,6 +10,18 @@
 - `model.md` —— 本章笔记：模型概述、公式推导、算法步骤、接口说明与实验结果
 - `fig/` —— 演示生成的 PNG 图片
 
+![Statistical Learning 19-Chapter Map](assets/stat-learning-map.svg)
+
+## 实测可视化样例
+
+仓库自带 59 张纯 NumPy 运行实测图表（位于各章 `fig/` 目录），以下节选 4 例：
+
+| RBF 核支持向量机（Ch. 07） | EM 高斯混合模型（Ch. 09） |
+| :---: | :---: |
+| ![RBF SVM](ch07-svm/fig/svm_iris_rbf.png) | ![EM GMM](ch09-em/fig/em_gmm_iris.png) |
+| **SVD 奇异值图像压缩（Ch. 15）** | **空手道俱乐部 PageRank（Ch. 21）** |
+| ![SVD Compression](ch15-svd/fig/svd_compression_grid.png) | ![PageRank](ch21-pagerank/fig/pagerank_karate.png) |
+
 ## 目录结构
 
 ```

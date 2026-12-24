@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 420" width="1120" height="420">
+<rect x="1" y="1" width="1118" height="418" rx="10" fill="#fcfbf9" stroke="#e4ded3" stroke-width="1.5"/>
+<rect x="1" y="1" width="1118" height="56" rx="10" fill="#ffffff"/>
+<rect x="1" y="45" width="1118" height="12" fill="#ffffff"/>
+<line x1="1" y1="57" x2="1119" y2="57" stroke="#e4ded3" stroke-width="1.2"/>
+<rect x="24" y="15" width="26" height="26" rx="5" fill="#1b3b6f"/>
+<text x="37" y="33.5" text-anchor="middle" font-family="Georgia, 'Noto Serif SC', 'Songti SC', serif" font-style="italic" font-weight="700" font-size="15.5" fill="#ffffff">θ</text>
+<text x="60" y="29" font-family="Georgia, 'Noto Serif SC', 'Songti SC', serif" font-weight="700" font-size="15.5" fill="#1c1917">stat-learning-numpy · Statistical Learning Method (Li Hang, 2nd Ed.)</text>
+<text x="60" y="45" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" fill="#78716c">李航《统计学习方法》（第 2 版）全 19 章纯 NumPy 从零复现 · 推导笔记 · 59 张实测图表 · 回归测试</text>
+<rect x="957.4" y="18" width="138.6" height="22" rx="4" fill="#f4f1ea" stroke="#e4ded3" stroke-width="1"/>
+<text x="1026.7" y="32.5" text-anchor="middle" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-weight="700" font-size="9.8" fill="#0f766e">20 UNIT TESTS PASS</text>
+<rect x="810.8" y="18" width="138.6" height="22" rx="4" fill="#f4f1ea" stroke="#e4ded3" stroke-width="1"/>
+<text x="880.1" y="32.5" text-anchor="middle" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-weight="700" font-size="9.8" fill="#9a3412">ZERO SKLEARN/SCIPY</text>
+<rect x="650.8" y="18" width="152.0" height="22" rx="4" fill="#f4f1ea" stroke="#e4ded3" stroke-width="1"/>
+<text x="726.8" y="32.5" text-anchor="middle" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-weight="700" font-size="9.8" fill="#1b3b6f">19 PURE-NUMPY MODELS</text>
+<rect x="25" y="78" width="342" height="274" rx="6" fill="#ffffff" stroke="#e4ded3" stroke-width="1.2"/>
+<rect x="25" y="78" width="342" height="3.5" rx="2" fill="#1b3b6f"/>
+<text x="39" y="99" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-weight="700" font-size="9.5" fill="#1b3b6f">PART I · SUPERVISED LEARNING</text>
+<text x="39" y="116" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-weight="700" font-size="12" fill="#1c1917">监督学习核心模型（Ch. 02–08）</text>
+<line x1="39" y1="126" x2="353" y2="126" stroke="#e4ded3" stroke-width="1"/>
+<rect x="39" y="137" width="54" height="16" rx="3" fill="#f4f1ea" stroke="#e4ded3" stroke-width="0.8"/>
+<text x="66" y="148.5" text-anchor="middle" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-weight="700" font-size="9.2" fill="#1b3b6f">ch02</text>
+<text x="101" y="148.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.8" fill="#57534e">Perceptron (Primal &amp; Dual)</text>
+<rect x="39" y="165" width="54" height="16" rx="3" fill="#f4f1ea" stroke="#e4ded3" stroke-width="0.8"/>
+<text x="66" y="176.5" text-anchor="middle" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-weight="700" font-size="9.2" fill="#1b3b6f">ch03</text>
+<text x="101" y="176.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.8" fill="#57534e">k-Nearest Neighbors &amp; KD-Tree</text>
+<rect x="39" y="193" width="54" height="16" rx="3" fill="#f4f1ea" stroke="#e4ded3" stroke-width="0.8"/>
+<text x="66" y="204.5" text-anchor="middle" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-weight="700" font-size="9.2" fill="#1b3b6f">ch04a/b</text>
+<text x="101" y="204.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.8" fill="#57534e">Naive Bayes &amp; Laplace Smoothing</text>
+<rect x="39" y="221" width="54" height="16" rx="3" fill="#f4f1ea" stroke="#e4ded3" stroke-width="0.8"/>
+<text x="66" y="232.5" text-anchor="middle" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-weight="700" font-size="9.2" fill="#1b3b6f">ch05</text>
+<text x="101" y="232.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.8" fill="#57534e">Decision Trees (ID3 / C4.5 / CART)</text>
+<rect x="39" y="249" width="54" height="16" rx="3" fill="#f4f1ea" stroke="#e4ded3" stroke-width="0.8"/>
+<text x="66" y="260.5" text-anchor="middle" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-weight="700" font-size="9.2" fill="#1b3b6f">ch06</text>
+<text x="101" y="260.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.8" fill="#57534e">Logistic Regression &amp; MaxEnt (IIS)</text>
+<rect x="39" y="277" width="54" height="16" rx="3" fill="#f4f1ea" stroke="#e4ded3" stroke-width="0.8"/>
+<text x="66" y="288.5" text-anchor="middle" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-weight="700" font-size="9.2" fill="#1b3b6f">ch07</text>
+<text x="101" y="288.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.8" fill="#57534e">Support Vector Machines (SMO + Kernel)</text>
+<rect x="39" y="305" width="54" height="16" rx="3" fill="#f4f1ea" stroke="#e4ded3" stroke-width="0.8"/>
+<text x="66" y="316.5" text-anchor="middle" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-weight="700" font-size="9.2" fill="#1b3b6f">ch08</text>
+<text x="101" y="316.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.8" fill="#57534e">Boosting (AdaBoost)</text>
+<rect x="389" y="78" width="342" height="274" rx="6" fill="#ffffff" stroke="#e4ded3" stroke-width="1.2"/>
+<rect x="389" y="78" width="342" height="3.5" rx="2" fill="#0f766e"/>
+<text x="403" y="99" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-weight="700" font-size="9.5" fill="#0f766e">PART II · LATENT &amp; SEQUENCE</text>
+<text x="403" y="116" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-weight="700" font-size="12" fill="#1c1917">隐变量与概率图序列模型（Ch. 09–11, 19）</text>
+<line x1="403" y1="126" x2="717" y2="126" stroke="#e4ded3" stroke-width="1"/>
+<rect x="403" y="137" width="54" height="16" rx="3" fill="#f4f1ea" stroke="#e4ded3" stroke-width="0.8"/>
+<text x="430" y="148.5" text-anchor="middle" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-weight="700" font-size="9.2" fill="#0f766e">ch09</text>
+<text x="465" y="148.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.8" fill="#57534e">EM Algorithm (3-Coin &amp; GMM)</text>
+<rect x="403" y="181" width="54" height="16" rx="3" fill="#f4f1ea" stroke="#e4ded3" stroke-width="0.8"/>
+<text x="430" y="192.5" text-anchor="middle" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-weight="700" font-size="9.2" fill="#0f766e">ch10</text>
+<text x="465" y="192.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.8" fill="#57534e">HMM (Forward-Backward / Viterbi / BW)</text>
+<rect x="403" y="225" width="54" height="16" rx="3" fill="#f4f1ea" stroke="#e4ded3" stroke-width="0.8"/>
+<text x="430" y="236.5" text-anchor="middle" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-weight="700" font-size="9.2" fill="#0f766e">ch11</text>
+<text x="465" y="236.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.8" fill="#57534e">Linear-Chain CRF</text>
+<rect x="403" y="269" width="54" height="16" rx="3" fill="#f4f1ea" stroke="#e4ded3" stroke-width="0.8"/>
+<text x="430" y="280.5" text-anchor="middle" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-weight="700" font-size="9.2" fill="#0f766e">ch19</text>
+<text x="465" y="280.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.8" fill="#57534e">MCMC (Metropolis-Hastings &amp; Gibbs)</text>
+<rect x="753" y="78" width="342" height="274" rx="6" fill="#ffffff" stroke="#e4ded3" stroke-width="1.2"/>
+<rect x="753" y="78" width="342" height="3.5" rx="2" fill="#9a3412"/>
+<text x="767" y="99" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-weight="700" font-size="9.5" fill="#9a3412">PART III · UNSUPERVISED &amp; GRAPH</text>
+<text x="767" y="116" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-weight="700" font-size="12" fill="#1c1917">聚类、矩阵分解、主题模型与图排序（Ch. 14–21）</text>
+<line x1="767" y1="126" x2="1081" y2="126" stroke="#e4ded3" stroke-width="1"/>
+<rect x="767" y="137" width="54" height="16" rx="3" fill="#f4f1ea" stroke="#e4ded3" stroke-width="0.8"/>
+<text x="794" y="148.5" text-anchor="middle" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-weight="700" font-size="9.2" fill="#9a3412">ch14</text>
+<text x="829" y="148.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.8" fill="#57534e">Clustering (K-Means / AGNES / DBSCAN)</text>
+<rect x="767" y="165" width="54" height="16" rx="3" fill="#f4f1ea" stroke="#e4ded3" stroke-width="0.8"/>
+<text x="794" y="176.5" text-anchor="middle" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-weight="700" font-size="9.2" fill="#9a3412">ch15</text>
+<text x="829" y="176.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.8" fill="#57534e">SVD (Power Iteration &amp; Image Compression)</text>
+<rect x="767" y="193" width="54" height="16" rx="3" fill="#f4f1ea" stroke="#e4ded3" stroke-width="0.8"/>
+<text x="794" y="204.5" text-anchor="middle" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-weight="700" font-size="9.2" fill="#9a3412">ch16</text>
+<text x="829" y="204.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.8" fill="#57534e">Principal Component Analysis (PCA)</text>
+<rect x="767" y="221" width="54" height="16" rx="3" fill="#f4f1ea" stroke="#e4ded3" stroke-width="0.8"/>
+<text x="794" y="232.5" text-anchor="middle" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-weight="700" font-size="9.2" fill="#9a3412">ch17</text>
+<text x="829" y="232.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.8" fill="#57534e">Latent Semantic Analysis (LSA)</text>
+<rect x="767" y="249" width="54" height="16" rx="3" fill="#f4f1ea" stroke="#e4ded3" stroke-width="0.8"/>
+<text x="794" y="260.5" text-anchor="middle" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-weight="700" font-size="9.2" fill="#9a3412">ch18</text>
+<text x="829" y="260.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.8" fill="#57534e">Probabilistic LSA (PLSA via EM)</text>
+<rect x="767" y="277" width="54" height="16" rx="3" fill="#f4f1ea" stroke="#e4ded3" stroke-width="0.8"/>
+<text x="794" y="288.5" text-anchor="middle" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-weight="700" font-size="9.2" fill="#9a3412">ch20</text>
+<text x="829" y="288.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.8" fill="#57534e">Latent Dirichlet Allocation (Collapsed Gibbs)</text>
+<rect x="767" y="305" width="54" height="16" rx="3" fill="#f4f1ea" stroke="#e4ded3" stroke-width="0.8"/>
+<text x="794" y="316.5" text-anchor="middle" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-weight="700" font-size="9.2" fill="#9a3412">ch21</text>
+<text x="829" y="316.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.8" fill="#57534e">PageRank (Power Iteration on Karate Graph)</text>
+<rect x="25" y="368" width="1070" height="36" rx="6" fill="#f4f1ea" stroke="#e4ded3" stroke-width="1"/>
+<text x="560" y="390" text-anchor="middle" font-family="'JetBrains Mono', Consolas, 'SFMono-Regular', monospace" font-size="10.3" fill="#57534e">Each chapter: model.py (Pure NumPy) · demo.py (Matplotlib) · model.md (Derivations) · fig/ (Offline Datasets: Iris, 20Newsgroups, Astronaut, Karate)</text>
+</svg>
