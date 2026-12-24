@@ -31,7 +31,8 @@ $$b \leftarrow b + \eta\, y_i \tag{2.7}$$
 
 将 $w,b$ 表示为实例的线性组合：
 
-$$w = \sum_{i=1}^{N} \alpha_i y_i x_i \tag{2.10} \qquad b = \sum_{i=1}^{N} \alpha_i y_i \tag{2.11}$$
+$$w = \sum_{i=1}^{N} \alpha_i y_i x_i \tag{2.10}$$
+$$b = \sum_{i=1}^{N} \alpha_i y_i \tag{2.11}$$
 
 误分类条件用 Gram 矩阵（$G = [x_i \cdot x_j]_{N\times N}$，书式2.13）判断：
 
