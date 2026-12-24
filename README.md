@@ -1,8 +1,13 @@
 # stat-learning-numpy —《统计学习方法》(第2版) 纯 NumPy 复现
 
-> **中文** · [English](README.en.md)
+> **中文** · [English](README.en.md) · [在线算法图鉴与 59 图墙 (GitHub Pages)](https://yuze-li2026.github.io/stat-learning-numpy/)
 
-用纯 NumPy 逐章复现李航《统计学习方法》（第 2 版，清华大学出版社）的核心算法。
+[![Online Atlas](https://img.shields.io/badge/Online%20Atlas-59%20Plots%20%C2%B7%20KaTeX-0f766e.svg)](https://yuze-li2026.github.io/stat-learning-numpy/)
+[![CI](https://github.com/Yuze-Li2026/stat-learning-numpy/actions/workflows/ci.yml/badge.svg)](https://github.com/Yuze-Li2026/stat-learning-numpy/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-1b3b6f.svg)](LICENSE)
+[![Models: 19](https://img.shields.io/badge/Pure%20NumPy-19%20Chapters-9a3412.svg)](#目录结构)
+
+用纯 NumPy 逐章复现李航《统计学习方法》（第 2 版，清华大学出版社）的核心算法，配套[零安装在线算法图鉴与实验图墙](https://yuze-li2026.github.io/stat-learning-numpy/)（可直接在浏览器中按范式筛选 19 章、阅读 KaTeX 推导、点击放大全部 59 张实测图表并浏览纯 NumPy 源码）。
 每章目录包含：
 
 - `model.py` —— 模型实现，仅使用 NumPy 与 Python 标准库（无 scipy/sklearn/torch/pandas）

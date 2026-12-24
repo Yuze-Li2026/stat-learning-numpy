@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use these pure-NumPy statistical learning implementations or plots, please cite this repository."
+type: software
+title: "stat-learning-numpy: Pure-NumPy Implementations of Statistical Learning Method (2nd Ed.)"
+authors:
+  - family-names: Li
+    given-names: Yuze
+repository-code: "https://github.com/Yuze-Li2026/stat-learning-numpy"
+url: "https://yuze-li2026.github.io/stat-learning-numpy/"
+license: MIT
+keywords:
+  - statistical-learning
+  - machine-learning
+  - numpy
+  - from-scratch
+  - svm
+  - hmm
+  - crf
+  - em-algorithm
+  - lda
+  - pagerank

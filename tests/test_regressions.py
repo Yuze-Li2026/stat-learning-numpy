@@ -231,5 +231,6 @@ class DatasetTests(unittest.TestCase):
             with ThreadPoolExecutor(max_workers=2) as pool:
                 jobs = [pool.submit(datasets.download_and_cache, "https://example.com/data",
                                     "example/data") for _ in range(2)]
-                self.assertEqual([job.result().read_bytes() for job in jobs], [payload, payload])
+                paths = [job.result() for job in jobs]
+                self.assertEqual([p.read_bytes() for p in paths], [payload, payload])
         self.assertEqual(list(self.root.rglob("*.part")), [])

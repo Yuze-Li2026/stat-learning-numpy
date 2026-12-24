@@ -3,3 +3,6 @@ __pycache__/
 .venv/
 /demo-output/
 /data/**/*.part
+_site/
+.DS_Store
+Thumbs.db

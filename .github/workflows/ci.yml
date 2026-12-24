@@ -1,0 +1,40 @@
+name: CI — Pure-NumPy Regression Suite & Atlas Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test-matrix:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.10', '3.11', '3.12']
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install NumPy
+        run: python -m pip install --upgrade pip numpy
+
+      - name: Ensure no compiled __pycache__ or .pyc files are tracked
+        run: |
+          tracked=$(git ls-files "*__pycache__*" "*.pyc")
+          if [ -n "$tracked" ]; then echo "Tracked bytecode found: $tracked"; exit 1; fi
+
+      - name: Run strict regression tests (RuntimeWarning as error)
+        run: python -W error::RuntimeWarning -m unittest discover -s tests -v
+
+      - name: Build interactive 19-chapter web atlas & verify bundle
+        run: |
+          python scripts/build_site.py --out _site
+          python -c "import json, xml.etree.ElementTree as ET; d=json.load(open('_site/data/atlas.json', encoding='utf-8')); assert len(d['chapters']) >= 19 and d['stats']['figures'] >= 59; ET.parse('_site/favicon.svg'); print('Atlas verified:', d['stats'])"

@@ -1,8 +1,12 @@
 # stat-learning-numpy — Pure NumPy Implementations of *Statistical Learning Method* (2nd Ed.)
 
-> [中文 README](README.md) · **English**
+> [中文 README](README.md) · **English** · [Interactive Atlas & 59-Plot Gallery (GitHub Pages)](https://yuze-li2026.github.io/stat-learning-numpy/)
 
-From-scratch, pure-NumPy implementations of **19 core algorithms** from Li Hang's classic textbook *Statistical Learning Method* (2nd Edition, Tsinghua University Press), using **only NumPy and the Python standard library** (no scikit-learn, SciPy, PyTorch, or pandas).
+[![Online Atlas](https://img.shields.io/badge/Online%20Atlas-59%20Plots%20%C2%B7%20KaTeX-0f766e.svg)](https://yuze-li2026.github.io/stat-learning-numpy/)
+[![CI](https://github.com/Yuze-Li2026/stat-learning-numpy/actions/workflows/ci.yml/badge.svg)](https://github.com/Yuze-Li2026/stat-learning-numpy/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-1b3b6f.svg)](LICENSE)
+
+From-scratch, pure-NumPy implementations of **19 core algorithms** from Li Hang's classic textbook *Statistical Learning Method* (2nd Edition, Tsinghua University Press), using **only NumPy and the Python standard library** (no scikit-learn, SciPy, PyTorch, or pandas). Browse all 19 KaTeX derivations, 59 real Matplotlib plots, and source files directly online at https://yuze-li2026.github.io/stat-learning-numpy/.
 
 Every chapter directory includes:
 - `model.py`: clean pure-NumPy algorithm implementation (`fit` / `predict` / `transform`)
