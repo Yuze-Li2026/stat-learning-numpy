@@ -157,10 +157,10 @@ INDEX_HTML = """<!doctype html>
           <small data-i18n="subtitle">统计学习方法 · 纯 NumPy 图鉴</small>
         </span>
       </a>
-      <nav class="eco-crumbs" aria-label="Curriculum ecosystem">
-        <a href="https://yuze-li2026.github.io/" target="_blank" rel="noopener">Yuze Li Hub</a>
+      <nav class="eco-crumbs" aria-label="Links">
+        <a href="https://yuze-li2026.github.io/" target="_blank" rel="noopener">Yuze Li</a>
         <span>/</span>
-        <a href="https://yuze-li2026.github.io/linear-algebra-map/" target="_blank" rel="noopener">18.06 Linear Algebra</a>
+        <a href="https://yuze-li2026.github.io/linear-algebra-map/" target="_blank" rel="noopener">18.06</a>
         <span>/</span>
         <a href="https://yuze-li2026.github.io/machine-learning-dojo/" target="_blank" rel="noopener">ML Dojo</a>
       </nav>
@@ -384,41 +384,35 @@ const I18N = {
     subtitle: '统计学习方法 · 纯 NumPy 图鉴',
     galleryBtn: '59 图墙',
     searchPlaceholder: '搜索 19 章算法、类接口或图谱… (/)',
-    heroTitle: '《统计学习方法》(第2版) 纯 NumPy 实现与实验图鉴',
-    heroDesc: '逐章从零复现李航《统计学习方法》19 个核心算法（无 scikit-learn / SciPy / PyTorch），附完整 KaTeX 数学推导、59 张 Matplotlib 实测图表与严格 RuntimeWarning 回归测试。',
-    allFilter: '全部 19 章',
-    modelsStat: '纯 NumPy 算法章节',
-    figsStat: '张实测实验图',
-    locStat: '行纯 NumPy 源码',
-    backAtlas: '← 返回 19 章总览',
-    tabTheory: '公式与推导 (model.md)',
-    tabPlots: '实验图表',
-    tabCode: '纯 NumPy 源码',
-    copyBtn: '复制代码',
+    heroTitle: '《统计学习方法》(第2版) 纯 NumPy 实现',
+    heroDesc: '19 章核心算法的纯 NumPy 实现、推导笔记与实验图。',
+    allFilter: '全部',
+    backAtlas: '← 返回总览',
+    tabTheory: '笔记 (model.md)',
+    tabPlots: '图表',
+    tabCode: '源码',
+    copyBtn: '复制',
     copied: '已复制',
-    galleryTitle: '全部实验可视化图墙（点击放大）',
-    openChapter: '进入本章 →',
+    galleryTitle: '全部实验图',
+    openChapter: '查看章节 →',
     prev: '上一章',
     next: '下一章',
   },
   en: {
-    subtitle: 'Pure-NumPy Statistical Learning Atlas',
-    galleryBtn: '59-Plot Gallery',
-    searchPlaceholder: 'Search 19 models, Python classes… (/)',
-    heroTitle: 'Statistical Learning Method (2nd Ed.) — Pure-NumPy Atlas & Plot Gallery',
-    heroDesc: 'From-scratch NumPy implementations of 19 classic algorithms from Li Hang’s textbook (no scikit-learn, SciPy, or PyTorch), paired with KaTeX derivations, 59 real Matplotlib plots, and strict RuntimeWarning tests.',
-    allFilter: 'All 19 Models',
-    modelsStat: 'Pure-NumPy Chapters',
-    figsStat: 'Real Matplotlib Plots',
-    locStat: 'Lines of NumPy Code',
-    backAtlas: '← Back to All Models',
-    tabTheory: 'Theory & Math (model.md)',
-    tabPlots: 'Experimental Plots',
-    tabCode: 'Pure-NumPy Source',
-    copyBtn: 'Copy Code',
+    subtitle: 'Pure-NumPy Statistical Learning',
+    galleryBtn: 'Plots',
+    searchPlaceholder: 'Search 19 models or classes… (/)',
+    heroTitle: 'Statistical Learning Method (2nd Ed.) in Pure NumPy',
+    heroDesc: 'From-scratch NumPy implementations, derivations, and experimental plots for 19 chapters.',
+    allFilter: 'All',
+    backAtlas: '← Back',
+    tabTheory: 'Notes (model.md)',
+    tabPlots: 'Plots',
+    tabCode: 'Source',
+    copyBtn: 'Copy',
     copied: 'Copied',
-    galleryTitle: 'All Experimental Plots (Click to Zoom)',
-    openChapter: 'Open Chapter →',
+    galleryTitle: 'Experimental Plots',
+    openChapter: 'Open →',
     prev: 'Previous',
     next: 'Next',
   },
@@ -475,15 +469,8 @@ function renderAtlas() {
 
   document.getElementById('app').innerHTML = `
     <section class="hero">
-      <div class="hero-kicker">Pure NumPy · Zero ML Frameworks · Li Hang 2nd Ed.</div>
       <h1>${t('heroTitle')}</h1>
-      <p>${t('heroDesc')}</p>
-      <div class="stats-row">
-        <span class="stat-chip"><strong>${atlas.stats.chapters}</strong> ${t('modelsStat')}</span>
-        <span class="stat-chip"><strong>${atlas.stats.figures}</strong> ${t('figsStat')}</span>
-        <span class="stat-chip"><strong>${atlas.stats.modelLines.toLocaleString()}</strong> ${t('locStat')}</span>
-        <span class="stat-chip"><strong>20 / 20</strong> RuntimeWarning-Free Tests</span>
-      </div>
+      <p style="margin-bottom:0;">${t('heroDesc')}</p>
     </section>
 
     <div class="filter-bar">
