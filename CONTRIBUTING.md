@@ -8,9 +8,9 @@
 
 ```bash
 python -W error::RuntimeWarning -m unittest discover -s tests -v
-python scripts/build_site.py --out _site
+node scripts/build_site.mjs --out _site
 ```
 
 ## Adding a New Chapter
 
-Create `chXX-model-name/` containing `model.py`, `demo.py`, `model.md`, and `fig/*.png`. The online atlas builder (`scripts/build_site.py`) and `run_demos.py` discover new chapters automatically.
+Create `chXX-model-name/` containing `model.py`, `demo.py`, `model.md`, and `fig/*.png`. The online atlas builder (`scripts/build_site.mjs`) and `run_demos.py` discover new chapters automatically.

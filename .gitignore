@@ -4,5 +4,6 @@ __pycache__/
 /demo-output/
 /data/**/*.part
 _site/
+node_modules/
 .DS_Store
 Thumbs.db
