@@ -1,5 +1,7 @@
 # stat-learning-numpy —《统计学习方法》(第2版) 纯 NumPy 复现
 
+> **中文** · [English](README.en.md)
+
 用纯 NumPy 逐章复现李航《统计学习方法》（第 2 版，清华大学出版社）的核心算法。
 每章目录包含：
 
@@ -103,3 +105,15 @@ python -W error::RuntimeWarning -m unittest discover -s tests
 ## 参考
 
 李航. 统计学习方法（第2版）. 北京：清华大学出版社, 2019.
+
+## 关联开源 CS & AI 自学体系
+
+以下开源项目共同构成从**数学基础 → 算法与数据结构 → 统计学习 → 现代机器学习与大模型核心**的完整自学路径：
+
+| 学习阶段 | 开源仓库 | 核心内容与形态 |
+| --- | --- | --- |
+| 数学基础 | [discrete-mathematics](https://github.com/Yuze-Li2026/discrete-mathematics) | MIT 6.042J 离散数学 25 讲中文讲义、速查表、习题与 Python 校验脚本 |
+| 数学基础 | [linear-algebra-map](https://github.com/Yuze-Li2026/linear-algebra-map) | MIT 18.06（Gilbert Strang）线性代数 30 篇 Obsidian 知识图谱与前置依赖有向图 |
+| 算法与数据结构 | [algorithm-atlas](https://github.com/Yuze-Li2026/algorithm-atlas) | DivCon 交互式算法学习图谱（12 分支、135 知识点、间隔复习、Web / Android / Windows） |
+| 统计学习 | [stat-learning-numpy](https://github.com/Yuze-Li2026/stat-learning-numpy) | 李航《统计学习方法》（第 2 版）19 章纯 NumPy 从零复现、推导笔记与测试套件 |
+| 现代 ML 与 LLM | [machine-learning-dojo](https://github.com/Yuze-Li2026/machine-learning-dojo) | 15 个递进式纯 NumPy 实操单元（线性回归至 Micro-GPT）与 Pyodide 在线计算可视化 |
