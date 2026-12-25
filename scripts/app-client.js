@@ -1,4 +1,4 @@
-const K_THEME = 'sln_theme_v3';
+const K_THEME = 'sln_theme_v4';
 const K_LANG = 'sln_lang_v3';
 
 function safeGet(key, fallback) {
@@ -50,7 +50,7 @@ let viewMode = 'chapter';
 let subTab = 'notes';
 let query = '';
 let lang = safeGet(K_LANG, 'en');
-let theme = safeGet(K_THEME, 'dark');
+let theme = safeGet(K_THEME, 'light');
 
 const t = (k) => (I18N[lang] || I18N.en)[k] || k;
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
