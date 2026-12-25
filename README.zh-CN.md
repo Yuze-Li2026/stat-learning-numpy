@@ -15,7 +15,10 @@
 - `model.md` —— 本章笔记：模型概述、公式推导、算法步骤、接口说明与实验结果
 - `fig/` —— 演示生成的 PNG 图片
 
-![Statistical Learning 19-Chapter Map](assets/stat-learning-map.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/stat-learning-map-dark.svg" />
+  <img src="assets/stat-learning-map.svg" alt="Statistical Learning 19-Chapter Map" width="100%" />
+</picture>
 
 ## 实测可视化样例
 

@@ -14,7 +14,10 @@ Every chapter directory includes:
 - `model.md`: mathematical formulation, derivation notes, algorithm steps, and experimental results
 - Offline-ready public dataset cache (`data/`: UCI Iris, 20 Newsgroups, scikit-image astronaut, Zachary's Karate Club) + `unittest` regression suite.
 
-![Statistical Learning 19-Chapter Map](assets/stat-learning-map.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/stat-learning-map-dark.svg" />
+  <img src="assets/stat-learning-map.svg" alt="Statistical Learning 19-Chapter Map" width="100%" />
+</picture>
 
 ## Real Experimental Plot Gallery
 

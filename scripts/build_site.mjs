@@ -185,7 +185,7 @@ const INDEX_HTML = `<!doctype html>
     <img id="lb-img" alt="" />
   </dialog>
 
-  <script type="module" src="./app.js?v=3"></script>
+  <script type="module" src="./app.js?v=4"></script>
 </body>
 </html>
 `;

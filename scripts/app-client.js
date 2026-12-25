@@ -1,12 +1,19 @@
 const K_THEME = 'sln_theme_v3';
 const K_LANG = 'sln_lang_v3';
 
+function safeGet(key, fallback) {
+  try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
+}
+function safeSet(key, value) {
+  try { localStorage.setItem(key, value); } catch {}
+}
+
 const I18N = {
   en: {
     bookName: 'Statistical Learning',
     tabChapters: 'Chapters',
     tabGallery: 'All Plots',
-    searchPh: 'Filter 19 models or classes…',
+    searchPh: 'Filter 19 models or classes… (/)',
     subNotes: 'Notes & Math',
     subPlots: 'Plots',
     subCode: 'Source',
@@ -42,19 +49,19 @@ let activeId = 'ch02-perceptron';
 let viewMode = 'chapter';
 let subTab = 'notes';
 let query = '';
-let lang = localStorage.getItem(K_LANG) || 'en';
-let theme = localStorage.getItem(K_THEME) || 'dark';
+let lang = safeGet(K_LANG, 'en');
+let theme = safeGet(K_THEME, 'dark');
 
 const t = (k) => (I18N[lang] || I18N.en)[k] || k;
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function applyTheme() {
   document.documentElement.setAttribute('data-theme', theme);
-  localStorage.setItem(K_THEME, theme);
+  safeSet(K_THEME, theme);
 }
 
 function applyLang() {
-  localStorage.setItem(K_LANG, lang);
+  safeSet(K_LANG, lang);
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
   document.getElementById('lang-btn').textContent = lang === 'en' ? '中文' : 'EN';
   document.getElementById('search-input').placeholder = t('searchPh');
@@ -220,11 +227,26 @@ function route() {
 async function init() {
   applyTheme();
   applyLang();
-  const res = await fetch('./data/atlas.json?v=3');
+  const res = await fetch('./data/atlas.json?v=4');
   atlas = await res.json();
   for (const c of atlas.chapters) byId.set(c.id, c);
 
-  document.getElementById('search-input').addEventListener('input', (e) => { query = e.target.value; renderSidebar(); });
+  const searchInput = document.getElementById('search-input');
+  searchInput.addEventListener('input', (e) => { query = e.target.value; renderSidebar(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement !== searchInput && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName || '')) {
+      e.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+    } else if (e.key === 'Escape' && document.activeElement === searchInput) {
+      searchInput.value = '';
+      query = '';
+      renderSidebar();
+      searchInput.blur();
+    }
+  });
+  const lb = document.getElementById('lightbox');
+  lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
   document.getElementById('nav-chapters').addEventListener('click', () => { location.hash = `#/chapter/${activeId}`; });
   document.getElementById('nav-gallery').addEventListener('click', () => { location.hash = '#/gallery'; });
   document.getElementById('menu-btn').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
