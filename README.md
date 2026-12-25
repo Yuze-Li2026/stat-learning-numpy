@@ -70,6 +70,6 @@ Part of an interconnected open-source Computer Science & AI self-study curriculu
 | --- | --- | --- |
 | Math Foundation | [discrete-mathematics](https://github.com/Yuze-Li2026/discrete-mathematics) | MIT 6.042J (Fall 2010) 25-lecture Chinese notes, exercises, cheatsheet & Python verifier |
 | Math Foundation | [linear-algebra-map](https://github.com/Yuze-Li2026/linear-algebra-map) | MIT 18.06 (Gilbert Strang) 30-concept Obsidian knowledge graph & prerequisite DAG |
-| Algorithms & DS | [algorithm-atlas](https://github.com/Yuze-Li2026/algorithm-atlas) | DivCon interactive algorithm atlas (12 branches, 135 topics, spaced repetition, Web/Android/Windows) |
+| Algorithms & DS | [algorithm-atlas](https://github.com/Yuze-Li2026/algorithm-atlas) | Interactive algorithm atlas (12 branches, 135 topics, spaced repetition, Web/Android/Windows) |
 | Statistical ML | [stat-learning-numpy](https://github.com/Yuze-Li2026/stat-learning-numpy) | Pure-NumPy from-scratch implementations of Li Hang's *Statistical Learning Method* (19 chapters) |
 | Modern ML & LLM | [machine-learning-dojo](https://github.com/Yuze-Li2026/machine-learning-dojo) | 15 interactive pure-NumPy ML & Transformer/Micro-GPT units with live computation visualizations |
