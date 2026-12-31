@@ -10,10 +10,6 @@ function safeSet(key, value) {
 
 const I18N = {
   en: {
-    licenseNotice: "Sources & licenses",
-    indexHeading: "Chapter index",
-    studyGuide: "Start / Exercises",
-    independent: "Independent AI-assisted notes",
     bookName: 'Statistical Learning',
     tabChapters: 'Chapters',
     tabGallery: 'All Plots',
@@ -30,10 +26,6 @@ const I18N = {
     source: 'GitHub',
   },
   zh: {
-    licenseNotice: "来源与许可",
-    indexHeading: "章节目录",
-    studyGuide: "学习与自测",
-    independent: "独立 AI 辅助资料 · 非官方",
     bookName: '统计学习方法',
     tabChapters: '章节笔记',
     tabGallery: '全部实验图',
@@ -237,8 +229,8 @@ function route() {
 async function init() {
   applyTheme();
   applyLang();
-  const res = await fetch('./data/atlas.json?v=7');
-  if (!res.ok) throw new Error("Study data could not load");
+  const res = await fetch('./data/atlas.json?v=8');
+  if (!res.ok) throw new Error('Study data could not load');
   atlas = await res.json();
   for (const c of atlas.chapters) byId.set(c.id, c);
 
