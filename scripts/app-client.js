@@ -10,6 +10,9 @@ function safeSet(key, value) {
 
 const I18N = {
   en: {
+    indexHeading: "Chapter index",
+    studyGuide: "Start / Exercises",
+    independent: "Independent AI-assisted notes",
     bookName: 'Statistical Learning',
     tabChapters: 'Chapters',
     tabGallery: 'All Plots',
@@ -26,6 +29,9 @@ const I18N = {
     source: 'GitHub',
   },
   zh: {
+    indexHeading: "章节目录",
+    studyGuide: "学习与自测",
+    independent: "独立 AI 辅助资料 · 非官方",
     bookName: '统计学习方法',
     tabChapters: '章节笔记',
     tabGallery: '全部实验图',
@@ -113,7 +119,7 @@ function renderChapter() {
     bodyHtml = `<article class="prose">${ch.html}</article>`;
   } else if (subTab === 'plots') {
     bodyHtml = `<div class="fig-grid">${ch.figures.map((f) => `
-      <figure class="fig-plate" data-src="${esc(f.src)}" data-cap="${esc(`${ch.id} · ${f.name}`)}">
+      <figure class="fig-plate" tabindex="0" role="button" aria-label="Open figure" data-src="${esc(f.src)}" data-cap="${esc(`${ch.id} · ${f.name}`)}">
         <img src="${esc(f.src)}" alt="${esc(f.caption)}" />
         <figcaption><span>${esc(f.name)}</span></figcaption>
       </figure>
@@ -168,6 +174,7 @@ function renderChapter() {
   });
   document.querySelectorAll('.fig-plate').forEach((el) => {
     el.addEventListener('click', () => openLightbox(el.dataset.src, el.dataset.cap));
+    el.addEventListener('keydown', (e) => { if (e.target === el && ['Enter',' '].includes(e.key)) { e.preventDefault(); openLightbox(el.dataset.src, el.dataset.cap); } });
   });
   document.querySelectorAll('[data-copy]').forEach((btn) => {
     btn.addEventListener('click', async () => {
@@ -192,7 +199,7 @@ function renderGallery() {
     </header>
     <div class="fig-grid">
       ${items.map(({ ch, f }) => `
-        <figure class="fig-plate" data-src="${esc(f.src)}" data-cap="${esc(`${ch.id} · ${f.name}`)}">
+        <figure class="fig-plate" tabindex="0" role="button" aria-label="Open figure" data-src="${esc(f.src)}" data-cap="${esc(`${ch.id} · ${f.name}`)}">
           <img src="${esc(f.src)}" alt="${esc(f.caption)}" loading="lazy" />
           <figcaption>
             <span class="mono">${esc(ch.id)} · ${esc(f.name)}</span>
@@ -204,6 +211,7 @@ function renderGallery() {
   `;
   document.querySelectorAll('.fig-plate').forEach((el) => {
     el.addEventListener('click', () => openLightbox(el.dataset.src, el.dataset.cap));
+    el.addEventListener('keydown', (e) => { if (e.target === el && ['Enter',' '].includes(e.key)) { e.preventDefault(); openLightbox(el.dataset.src, el.dataset.cap); } });
   });
 }
 

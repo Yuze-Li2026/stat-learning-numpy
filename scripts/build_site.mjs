@@ -141,12 +141,12 @@ const INDEX_HTML = `<!doctype html>
   <meta name="description" content="Pure-NumPy implementations of 19 chapters from Li Hang's Statistical Learning Method (2nd Ed.), pre-rendered with KaTeX derivations and 59 real Matplotlib plots." />
   <link rel="canonical" href="https://yuze-li2026.github.io/stat-learning-numpy/" />
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <button id="menu-btn" class="text-btn menu-btn" type="button">☰</button>
+      <button id="menu-btn" class="text-btn menu-btn" type="button" aria-label="Toggle chapter index">☰</button>
       <a class="book-title" href="#/chapter/ch02-perceptron">
         <span class="book-num" data-i18n="bookName">Statistical Learning</span>
         <span class="book-sep">·</span>
@@ -156,6 +156,7 @@ const INDEX_HTML = `<!doctype html>
     <nav class="topbar-nav">
       <button id="nav-chapters" class="nav-tab active" type="button" data-i18n="tabChapters">Chapters</button>
       <button id="nav-gallery" class="nav-tab" type="button" data-i18n="tabGallery">All Plots</button>
+      <a class="nav-tab guide-tab" href="https://github.com/Yuze-Li2026/stat-learning-numpy/blob/main/STUDY.md" target="_blank" rel="noopener" data-i18n="studyGuide">Study guide</a>
     </nav>
     <div class="topbar-right">
       <button id="lang-btn" class="text-btn" type="button">中文</button>
@@ -168,9 +169,9 @@ const INDEX_HTML = `<!doctype html>
 
   <div class="shell">
     <aside id="sidebar" class="sidebar" aria-label="Chapters">
-      <p style="padding: 0 12px; font-size: .82rem"><a href="https://github.com/Yuze-Li2026/stat-learning-numpy/blob/main/STUDY.md" target="_blank" rel="noopener">Start here / 学习与自测</a><br><span>Independent AI-assisted study aid / 非官方 AI 辅助资料</span></p>
+      <div class="side-intro"><h2 data-i18n="indexHeading">Chapter index</h2><a class="guide-link" href="https://github.com/Yuze-Li2026/stat-learning-numpy/blob/main/STUDY.md" target="_blank" rel="noopener"><span data-i18n="studyGuide">Study guide</span><span aria-hidden="true">↗</span></a><p data-i18n="independent">Independent AI-assisted notes</p></div>
       <div class="side-search">
-        <input id="search-input" type="search" autocomplete="off" placeholder="Filter 19 models or classes…" />
+        <input id="search-input" type="search" aria-label="Filter study topics" autocomplete="off" placeholder="Filter 19 models or classes…" />
       </div>
       <nav id="chapter-nav"></nav>
     </aside>
@@ -186,7 +187,7 @@ const INDEX_HTML = `<!doctype html>
     <img id="lb-img" alt="" />
   </dialog>
 
-  <script type="module" src="./app.js?v=5"></script>
+  <script type="module" src="./app.js?v=6"></script>
 </body>
 </html>
 `;
@@ -403,7 +404,7 @@ const chapters = discoverChapters(OUT_DIR);
 copyKatexVendor(OUT_DIR);
 writeFileSync(join(OUT_DIR, 'data', 'atlas.json'), JSON.stringify({ chapters }));
 writeFileSync(join(OUT_DIR, 'index.html'), INDEX_HTML);
-writeFileSync(join(OUT_DIR, 'styles.css'), STYLES_CSS);
+writeFileSync(join(OUT_DIR, 'styles.css'), STYLES_CSS + '\n' + readFileSync(join(ROOT, 'scripts', 'academic-reader.css'), 'utf8'));
 writeFileSync(join(OUT_DIR, 'app.js'), APP_JS);
 writeFileSync(join(OUT_DIR, 'favicon.svg'), FAVICON_SVG);
 writeFileSync(join(OUT_DIR, 'llms.txt'), buildLlms(chapters));
