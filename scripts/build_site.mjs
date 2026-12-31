@@ -143,7 +143,7 @@ const INDEX_HTML = `<!doctype html>
   <meta name="description" content="Pure-NumPy implementations of 19 chapters from Li Hang's Statistical Learning Method (2nd Ed.), pre-rendered with KaTeX derivations and 59 real Matplotlib plots." />
   <link rel="canonical" href="https://yuze-li2026.github.io/stat-learning-numpy/" />
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=7" />
+  <link rel="stylesheet" href="./styles.css?v=8" />
 </head>
 <body>
   <header class="topbar">
@@ -158,7 +158,6 @@ const INDEX_HTML = `<!doctype html>
     <nav class="topbar-nav">
       <button id="nav-chapters" class="nav-tab active" type="button" data-i18n="tabChapters">Chapters</button>
       <button id="nav-gallery" class="nav-tab" type="button" data-i18n="tabGallery">All Plots</button>
-      <a class="nav-tab guide-tab" href="https://github.com/Yuze-Li2026/stat-learning-numpy/blob/main/STUDY.md" target="_blank" rel="noopener" data-i18n="studyGuide">Study guide</a>
     </nav>
     <div class="topbar-right">
       <button id="lang-btn" class="text-btn" type="button">中文</button>
@@ -171,7 +170,7 @@ const INDEX_HTML = `<!doctype html>
 
   <div class="shell">
     <aside id="sidebar" class="sidebar" aria-label="Chapters">
-      <div class="side-intro"><h2 data-i18n="indexHeading">Chapter index</h2><a class="guide-link" href="https://github.com/Yuze-Li2026/stat-learning-numpy/blob/main/STUDY.md" target="_blank" rel="noopener"><span data-i18n="studyGuide">Study guide</span><span aria-hidden="true">↗</span></a><p data-i18n="independent">Independent AI-assisted notes</p><a class="text-link" href="https://github.com/Yuze-Li2026/stat-learning-numpy/blob/main/NOTICE.md" target="_blank" rel="noopener" data-i18n="licenseNotice">Sources &amp; licenses</a></div>
+      <p style="padding: 0 12px; font-size: .82rem"><a href="https://github.com/Yuze-Li2026/stat-learning-numpy/blob/main/STUDY.md" target="_blank" rel="noopener">Start here / 学习与自测</a><br><span>Independent AI-assisted study aid / 非官方 AI 辅助资料</span><br><a href="https://github.com/Yuze-Li2026/stat-learning-numpy/blob/main/NOTICE.md" target="_blank" rel="noopener">来源与许可 / Sources &amp; licenses</a></p>
       <div class="side-search">
         <input id="search-input" type="search" aria-label="Filter study topics" autocomplete="off" placeholder="Filter 19 models or classes…" />
       </div>
@@ -189,7 +188,7 @@ const INDEX_HTML = `<!doctype html>
     <img id="lb-img" alt="" />
   </dialog>
 
-  <script type="module" src="./app.js?v=7"></script>
+  <script type="module" src="./app.js?v=8"></script>
 </body>
 </html>
 `;
@@ -413,7 +412,7 @@ mkdirSync(dirname(join(OUT_DIR, 'data/README.md')), {recursive: true});
 copyFileSync(join(ROOT, 'data/README.md'), join(OUT_DIR, 'data/README.md'));
 mkdirSync(dirname(join(OUT_DIR, 'licenses/KaTeX-fonts-OFL-1.1.txt')), {recursive: true});
 copyFileSync(join(ROOT, 'licenses/KaTeX-fonts-OFL-1.1.txt'), join(OUT_DIR, 'licenses/KaTeX-fonts-OFL-1.1.txt'));
-writeFileSync(join(OUT_DIR, 'styles.css'), STYLES_CSS + '\n' + readFileSync(join(ROOT, 'scripts', 'academic-reader.css'), 'utf8'));
+writeFileSync(join(OUT_DIR, 'styles.css'), STYLES_CSS);
 writeFileSync(join(OUT_DIR, 'app.js'), APP_JS);
 writeFileSync(join(OUT_DIR, 'favicon.svg'), FAVICON_SVG);
 writeFileSync(join(OUT_DIR, 'llms.txt'), buildLlms(chapters));
