@@ -10,7 +10,7 @@ import numpy as np
 class Perceptron(object):
     """感知机原始形式（随机梯度下降，书算法2.1）。
 
-    f(x) = sign(w·x + b)，损失函数为误分类点到超平面的距离之和（书式2.4）。
+    f(x) = sign(w·x + b)，损失函数为负间隔的正部之和（书式2.4）。
     """
 
     def __init__(self, eta=1.0, max_iter=1000):
@@ -18,7 +18,7 @@ class Perceptron(object):
         self.max_iter = max_iter
         self.w = None
         self.b = None
-        self.errors_ = []   # 每轮迭代的误分类点数（书式2.4 的损失非负项个数）
+        self.errors_ = []   # 每轮在线更新次数（不等于轮末误分类数）
 
     def fit(self, X, y, shuffle=True):
         """训练。X: (n_samples, n_features)；y ∈ {+1, -1}。
@@ -48,7 +48,7 @@ class Perceptron(object):
     def predict(self, X):
         """预测标签 {+1, -1}。"""
         X = np.asarray(X, dtype=float)
-        return np.sign(np.dot(X, self.w) + self.b).astype(int)
+        return np.where(np.dot(X, self.w) + self.b >= 0.0, 1, -1)
 
 
 class DualPerceptron(object):
@@ -94,4 +94,4 @@ class DualPerceptron(object):
 
     def predict(self, X):
         X = np.asarray(X, dtype=float)
-        return np.sign(np.dot(X, self.w) + self.b).astype(int)
+        return np.where(np.dot(X, self.w) + self.b >= 0.0, 1, -1)

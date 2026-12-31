@@ -24,6 +24,22 @@ def chapter_model(chapter):
 
 
 class ModelTests(unittest.TestCase):
+    def test_perceptron_primal_dual_boundaries_and_book_case(self):
+        module = chapter_model("ch02-perceptron")
+        X = np.array([[3., 3.], [4., 3.], [1., 1.]])
+        y = [1, 1, -1]
+        for cls in (module.Perceptron, module.DualPerceptron):
+            model = cls().fit(X, y, shuffle=False)
+            np.testing.assert_array_equal(model.predict(X), y)
+            np.testing.assert_allclose(model.w, [1., 1.])
+            self.assertAlmostEqual(model.b, -3.)
+            np.testing.assert_array_equal(model.predict([[1.5, 1.5]]), [1])
+            self.assertEqual(model.errors_[-1], 0)
+            contradictory = cls(max_iter=5).fit([[1.], [1.]], [1, -1], shuffle=False)
+            self.assertEqual(len(contradictory.errors_), 5)
+            self.assertGreater(contradictory.errors_[-1], 0)
+
+
     def test_kd_tree_matches_brute_force_with_ties_and_multiple_neighbors(self):
         tree = chapter_model("ch03-knn").KDTree()
         rng = np.random.RandomState(42)

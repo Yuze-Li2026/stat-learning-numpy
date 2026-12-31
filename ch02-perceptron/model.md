@@ -12,17 +12,17 @@ $w$ 为权值向量，$b$ 为偏置；$\mathrm{sign}$ 为符号函数。超平�
 
 ## 2. 学习策略：损失函数
 
-假设数据集线性可分（书定义2.2）。损失函数取**误分类点到超平面的总距离**：
+假设数据集线性可分（书定义2.2）。损失函数取**负函数间隔的正部之和**（几何距离还需除以 $\|w\|$，且 $w\ne 0$）：
 
 $$L(w, b) = -\sum_{x_i \in M} y_i\,(w \cdot x_i + b) \tag{2.4}$$
 
-其中 $M$ 为误分类点集合。误分类点满足 $y_i(w \cdot x_i + b) < 0$（书式2.3）。损失函数非负且对 $w,b$ 连续可导，可用随机梯度下降求解。
+等价写法为 $L(w,b)=\sum_i\max(0,-y_i(w\cdot x_i+b))$。损失连续、凸，但在零间隔处不可导；可以选择次梯度 $-y_i(x_i,1)$。训练时按 $y_i(w\cdot x_i+b)\le 0$ 更新，包括边界上的点；预测时约定零分为正类。
 
 ## 3. 学习算法
 
 ### 3.1 原始形式（书算法2.1）
 
-任取误分类点 $(x_i, y_i)$，梯度下降更新：
+任取误分类点 $(x_i, y_i)$，采用上述次梯度更新：
 
 $$w \leftarrow w + \eta\, y_i x_i \tag{2.6}$$
 $$b \leftarrow b + \eta\, y_i \tag{2.7}$$
@@ -42,15 +42,15 @@ $$y_i\left(\sum_{j=1}^{N}\alpha_j y_j x_j \cdot x_i + b\right) \le 0 \tag{2.12}$
 
 ## 4. 收敛性：Novikoff 定理（书定理2.1）
 
-设训练集线性可分且 $\|x_i\| \le R$，存在满足 $\|\hat{w}\|=1$ 的超平面将数据以间隔 $\gamma$ 完全正确分开，则误分类次数 $k$ 满足
+将偏置并入增广向量 $\tilde{x}_i=(x_i,1)$ 和参数 $\theta=(w,b)$。设初始参数为零、固定正步长、$\|\tilde{x}_i\|\le R$，且存在单位增广参数 $u$ 使 $y_i u^T\tilde{x}_i\ge\gamma>0$ 对所有样本成立，则更新次数 $k$ 满足
 
 $$k \le \left(\frac{R}{\gamma}\right)^2$$
 
-即感知机在有限步内收敛；且解不唯一，依赖初值与遍历顺序。
+这是累计更新次数的界，不意味着每轮更新次数单调递减。在线性不可分数据上不保证收敛，达到 max_iter 也不代表已找到分离超平面。解通常不唯一，依赖遍历顺序。
 
 ## 5. 代码接口
 
-- `Perceptron(eta=1.0, max_iter=1000)`：原始形式。`fit(X, y, shuffle=True)`（`shuffle=False` 按自然顺序遍历，用于复现书中例2.1）、`predict(X)` 返回 $\{+1,-1\}$；`errors_` 记录每轮误分类点数。
+- `Perceptron(eta=1.0, max_iter=1000)`：原始形式。`fit(X, y, shuffle=True)`（`shuffle=False` 按自然顺序遍历，用于复现书中例2.1）、`predict(X)` 返回 $\{+1,-1\}$；`errors_` 记录每轮在线更新次数（非轮末误分类数），零分预测为 +1。
 - `DualPerceptron(eta=1.0, max_iter=1000)`：对偶形式，接口相同。
 - 随机性：`fit` 内部使用 `np.random.RandomState(42)` 打乱样本。
 
@@ -63,8 +63,10 @@ $$k \le \left(\frac{R}{\gamma}\right)^2$$
 ## 7. 图
 
 - `fig/perceptron_decision_boundary.png`：原始/对偶形式决策边界。
-- `fig/perceptron_errors.png`：误分类点数随迭代下降。
+- `fig/perceptron_errors.png`：每轮在线更新次数。
 
 ## 参考
 
-李航. 统计学习方法（第2版）. 清华大学出版社, 2019. 第2章.
+李航. 统计学习方法（第2版）. 清华大学出版社, 2019. 第2章。
+
+[Stanford CS229: Online Learning, perceptron mistake bound](https://cs229.stanford.edu/notes2020spring/cs229-notes6.pdf)。
