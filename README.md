@@ -14,6 +14,8 @@ Every chapter directory includes:
 - `model.md`: mathematical formulation, derivation notes, algorithm steps, and experimental results
 - Offline-ready public dataset cache (`data/`: UCI Iris, 20 Newsgroups, scikit-image astronaut, Zachary's Karate Club) + `unittest` regression suite.
 
+**Start learning:** [study sequence and exercises](STUDY.md). This independent AI-assisted resource is not affiliated with or endorsed by the author or publisher.
+
 ## Real Experimental Plot Gallery
 
 Every chapter ships with real matplotlib plots under `fig/` (59 figures total); four highlights below:
