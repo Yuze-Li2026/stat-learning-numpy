@@ -53,7 +53,7 @@ def main():
     k_full = 120
     svd_img = SVD(n_iter=150).fit(gray, k=k_full)
     s_full = np.linalg.svd(gray, compute_uv=False)
-    print("图像 128×128：自实现 SVD 与 np.linalg.svd 奇异值最大误差=%.2e"
+    print("图像 128×128：子空间 SVD 与 np.linalg.svd 奇异值最大误差=%.2e"
           % float(np.max(np.abs(svd_img.S_ - s_full[:k_full]))))
 
     ks = [5, 20, 50, 100, 120]
@@ -68,7 +68,7 @@ def main():
         errs.append(err)
         ratio = (m * n) / float(k * (m + n + 1))
         ax.imshow(rec, cmap="gray")
-        ax.set_title("k=%d（压缩比~%.0f:1，误差 %.1e）" % (k, ratio, err))
+        ax.set_title("k=%d（标量比 %.2f:1，误差 %.1e）" % (k, ratio, err))
         ax.axis("off")
     fig.savefig(str(fig_dir / "svd_compression_grid.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
@@ -77,7 +77,7 @@ def main():
     ax = axes[0]
     ax.semilogy(np.arange(1, len(s_full) + 1), s_full, "b-", label="np.linalg.svd")
     ax.semilogy(np.arange(1, k_full + 1), svd_img.S_, "r--", lw=1.5,
-                label="幂法（前 %d）" % k_full)
+                label="子空间 SVD（前 %d）" % k_full)
     ax.yaxis.set_major_formatter(LogFormatter())
     ax.set_xlabel("奇异值序号")
     ax.set_ylabel("奇异值（对数）")
