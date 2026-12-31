@@ -8,6 +8,8 @@
 [![Models: 19](https://img.shields.io/badge/Pure%20NumPy-19%20Chapters-9a3412.svg)](#目录结构)
 
 用纯 NumPy 逐章复现李航《统计学习方法》（第 2 版，清华大学出版社）的核心算法，配套[零安装在线算法图鉴与实验图墙](https://yuze-li2026.github.io/stat-learning-numpy/)（可直接在浏览器中按范式筛选 19 章、阅读 KaTeX 推导、点击放大全部 59 张实测图表并浏览纯 NumPy 源码）。
+本库由 AI 辅助维护，不代表个人已掌握全部内容。参见[学习顺序与自测](STUDY.md)和[数据来源与许可](data/README.md)。
+
 每章目录包含：
 
 - `model.py` —— 模型实现，仅使用 NumPy 与 Python 标准库（无 scipy/sklearn/torch/pandas）
@@ -15,10 +17,7 @@
 - `model.md` —— 本章笔记：模型概述、公式推导、算法步骤、接口说明与实验结果
 - `fig/` —— 演示生成的 PNG 图片
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/stat-learning-map-dark.svg" />
-  <img src="assets/stat-learning-map.svg" alt="Statistical Learning 19-Chapter Map" width="100%" />
-</picture>
+**开始学习：** [学习顺序与自测](STUDY.md)。本资料独立于作者和出版社，不代表官方授权或背书。
 
 ## 实测可视化样例
 

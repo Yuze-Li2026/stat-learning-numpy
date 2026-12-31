@@ -14,10 +14,7 @@ Every chapter directory includes:
 - `model.md`: mathematical formulation, derivation notes, algorithm steps, and experimental results
 - Offline-ready public dataset cache (`data/`: UCI Iris, 20 Newsgroups, scikit-image astronaut, Zachary's Karate Club) + `unittest` regression suite.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/stat-learning-map-dark.svg" />
-  <img src="assets/stat-learning-map.svg" alt="Statistical Learning 19-Chapter Map" width="100%" />
-</picture>
+**Start learning:** [study sequence and exercises](STUDY.md). This independent AI-assisted resource is not affiliated with or endorsed by the author or publisher.
 
 ## Real Experimental Plot Gallery
 
@@ -52,6 +49,10 @@ Every chapter ships with real matplotlib plots under `fig/` (59 figures total); 
 | `ch19-mcmc` | Ch. 19 MCMC | Metropolis-Hastings & Gibbs Sampling |
 | `ch20-lda` | Ch. 20 Latent Dirichlet Allocation | Collapsed Gibbs Sampling LDA |
 | `ch21-pagerank` | Ch. 21 PageRank | Power-Iteration Graph Ranking |
+
+## Study and verification
+
+AI-assisted learning material, not official textbook content or a record of personal mastery. Use the [study sequence and exercises](STUDY.md) and [dataset provenance](data/README.md).
 
 ## Quick Start & Tests
 
