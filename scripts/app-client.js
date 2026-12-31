@@ -10,6 +10,7 @@ function safeSet(key, value) {
 
 const I18N = {
   en: {
+    licenseNotice: "Sources & licenses",
     indexHeading: "Chapter index",
     studyGuide: "Start / Exercises",
     independent: "Independent AI-assisted notes",
@@ -29,6 +30,7 @@ const I18N = {
     source: 'GitHub',
   },
   zh: {
+    licenseNotice: "来源与许可",
     indexHeading: "章节目录",
     studyGuide: "学习与自测",
     independent: "独立 AI 辅助资料 · 非官方",
@@ -235,7 +237,8 @@ function route() {
 async function init() {
   applyTheme();
   applyLang();
-  const res = await fetch('./data/atlas.json?v=4');
+  const res = await fetch('./data/atlas.json?v=7');
+  if (!res.ok) throw new Error("Study data could not load");
   atlas = await res.json();
   for (const c of atlas.chapters) byId.set(c.id, c);
 
@@ -264,4 +267,8 @@ async function init() {
   route();
 }
 
-init();
+init().catch(() => {
+  const main = document.getElementById("main");
+  main.innerHTML = '<section role="alert"><h1>暂时无法载入 / Unable to load notes</h1><p>请刷新页面重试。Try reloading, or open the repository links above.</p><button class="text-btn" type="button" id="retry-load">重新加载 / Reload</button></section>';
+  document.getElementById("retry-load").addEventListener("click", () => location.reload());
+});

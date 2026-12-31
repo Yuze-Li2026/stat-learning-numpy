@@ -1,9 +1,6 @@
 # -*- coding: utf-8 -*-
-"""第20章 LDA demo：20 Newsgroups 子集（缓存 data/20news/）上的 collapsed Gibbs。"""
-import re
+"""第20章 LDA demo：确定性合成语料（无需网络）上的 collapsed Gibbs。"""
 import sys
-import tarfile
-from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # 引入 common
@@ -12,58 +9,24 @@ import numpy as np
 
 from common.plotting import figure_dir, plt  # noqa: E402
 
-from common.datasets import download_and_cache   # noqa: E402
+from common.synthetic import synthetic_documents, CN_NAMES  # noqa: E402
 from model import LDA                            # noqa: E402
 
-TAR_URL = "http://qwone.com/~jason/20Newsgroups/20news-bydate.tar.gz"
-CLASSES = ["comp.graphics", "rec.autos", "sci.space"]
-CN_NAMES = ["计算机图形", "汽车", "航天"]
-STOP = set(("the a an and or of to in for on with is are was were be been it "
-            "its this that these those as at by from i you he she we they but "
-            "not have has had do does did").split())
-
-
-def load_20news(per_class=60, vocab_size=500):
-    path = download_and_cache(TAR_URL, "20news/20news-bydate.tar.gz", timeout=300)
-    docs, labels = [], []
-    picked = defaultdict(int)
-    with tarfile.open(str(path), "r:gz") as tf:
-        for m in tf.getmembers():
-            if not m.isfile():
-                continue
-            parts = m.name.split("/")
-            if len(parts) < 3 or parts[0] != "20news-bydate-train":
-                continue
-            if parts[1] in CLASSES and picked[parts[1]] < per_class:
-                picked[parts[1]] += 1
-                text = tf.extractfile(m).read().decode("latin1", "ignore")
-                body = text.split("\n\n", 1)[1] if "\n\n" in text else text  # 去邮件头
-                docs.append([w for w in re.findall(r"[a-z]+", body.lower())
-                             if len(w) > 2 and w not in STOP])
-                labels.append(CLASSES.index(parts[1]))
-    freq = defaultdict(int)
-    for d in docs:
-        for w in d:
-            freq[w] += 1
-    vocab = [w for w, _ in sorted(freq.items(), key=lambda kv: -kv[1])
-             ][:vocab_size]
-    wid = {w: i for i, w in enumerate(vocab)}
-    corpus, labs = [], []
-    for d, c in zip(docs, labels):            # 过滤去头后为空的文档
-        cd = [wid[w] for w in d if w in wid]
-        if cd:
-            corpus.append(cd)
-            labs.append(c)
-    return corpus, np.array(labs), vocab
+def load_corpus():
+    docs, labels = synthetic_documents()
+    vocab = sorted({word for doc in docs for word in doc.split()})
+    wid = {word: i for i, word in enumerate(vocab)}
+    corpus = [[wid[word] for word in doc.split()] for doc in docs]
+    return corpus, labels, vocab
 
 
 def main():
     fig_dir = figure_dir(__file__)
-    corpus, labels, vocab = load_20news()
+    corpus, labels, vocab = load_corpus()
     print("文档数=%d，词表=%d" % (len(corpus), len(vocab)))
 
     # ---- LDA collapsed Gibbs ----
-    lda = LDA(n_topics=3, alpha=0.5, beta=0.1, n_iter=150).fit(corpus)
+    lda = LDA(n_topics=3, alpha=0.5, beta=0.1, n_iter=90).fit(corpus)
     print("LDA：困惑度 %.1f -> %.1f" % (lda.perplexity_history_[0],
                                         lda.perplexity_history_[-1]))
     for k in range(3):
@@ -85,7 +48,7 @@ def main():
     fig.savefig(str(fig_dir / "lda_top_topics.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
-    # ---- 文档-主题分布（单纯形散点，按真实类别着色） ----
+    # ---- 文档-主题分布（单纯形散点，按合成主主题着色） ----
     theta = lda.doc_topic_
     fig, ax = plt.subplots(figsize=(6.5, 5.5))
     colors = ["#ff9999", "#99ff99", "#9999ff"]
@@ -98,7 +61,7 @@ def main():
     ax.set_xlabel("P(z1|d)")
     ax.set_ylabel("P(z2|d)")
     ax.legend()
-    ax.set_title("文档-主题分布单纯形散点（按真实类别着色）")
+    ax.set_title("文档-主题分布单纯形散点（按合成主主题着色）")
     fig.savefig(str(fig_dir / "lda_doc_topics.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
@@ -107,7 +70,7 @@ def main():
     ax.plot(lda.perplexity_history_)
     ax.set_xlabel("Gibbs 迭代次数")
     ax.set_ylabel("困惑度")
-    ax.set_title("LDA 困惑度随迭代下降")
+    ax.set_title("LDA 训练困惑度随 Gibbs 迭代变化")
     fig.savefig(str(fig_dir / "lda_perplexity.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 

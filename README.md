@@ -4,15 +4,15 @@
 
 [![Online Atlas](https://img.shields.io/badge/Online%20Atlas-59%20Plots%20%C2%B7%20KaTeX-0f766e.svg)](https://yuze-li2026.github.io/stat-learning-numpy/)
 [![CI](https://github.com/Yuze-Li2026/stat-learning-numpy/actions/workflows/ci.yml/badge.svg)](https://github.com/Yuze-Li2026/stat-learning-numpy/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-1b3b6f.svg)](LICENSE)
+[Code license: MIT](LICENSE) · [Third-party notices](NOTICE.md)
 
-From-scratch, pure-NumPy implementations of **19 core algorithms** from Li Hang's classic textbook *Statistical Learning Method* (2nd Edition, Tsinghua University Press), using **only NumPy and the Python standard library** (no scikit-learn, SciPy, PyTorch, or pandas). Browse all 19 KaTeX derivations, 59 real Matplotlib plots, and source files directly online at https://yuze-li2026.github.io/stat-learning-numpy/.
+From-scratch, pure-NumPy implementations of **19 core algorithms** from Li Hang's classic textbook *Statistical Learning Method* (2nd Edition, Tsinghua University Press), using **only NumPy and the Python standard library** (no scikit-learn, SciPy, PyTorch, or pandas). Browse all 19 KaTeX derivations, 59 Matplotlib plots from runnable examples (including synthetic fixtures), and source files directly online at https://yuze-li2026.github.io/stat-learning-numpy/.
 
 Every chapter directory includes:
 - `model.py`: clean pure-NumPy algorithm implementation (`fit` / `predict` / `transform`)
 - `demo.py`: runnable benchmark script with matplotlib visualizations saved under `fig/`
 - `model.md`: mathematical formulation, derivation notes, algorithm steps, and experimental results
-- Offline-ready public dataset cache (`data/`: UCI Iris, 20 Newsgroups, scikit-image astronaut, Zachary's Karate Club) + `unittest` regression suite.
+- Offline-ready datasets (UCI Iris, scikit-image astronaut) and deterministic, original synthetic text and graph fixtures + `unittest` regression suite.
 
 **Start learning:** [study sequence and exercises](STUDY.md). This independent AI-assisted resource is not affiliated with or endorsed by the author or publisher.
 
@@ -23,8 +23,8 @@ Every chapter ships with real matplotlib plots under `fig/` (59 figures total); 
 | RBF Kernel SVM (Ch. 07) | EM / Gaussian Mixture Model (Ch. 09) |
 | :---: | :---: |
 | ![RBF SVM](ch07-svm/fig/svm_iris_rbf.png) | ![EM GMM](ch09-em/fig/em_gmm_iris.png) |
-| **SVD Image Compression (Ch. 15)** | **Zachary Karate Club PageRank (Ch. 21)** |
-| ![SVD Compression](ch15-svd/fig/svd_compression_grid.png) | ![PageRank](ch21-pagerank/fig/pagerank_karate.png) |
+| **SVD Image Compression (Ch. 15)** | **Synthetic Network PageRank (Ch. 21)** |
+| ![SVD Compression](ch15-svd/fig/svd_compression_grid.png) | ![PageRank](ch21-pagerank/fig/pagerank_synthetic.png) |
 
 ## Implemented Chapters (19 Models)
 
