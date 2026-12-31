@@ -131,8 +131,9 @@ class C45Tree(ID3Tree):
             vals, counts = np.unique(X[:, feats[j]], return_counts=True)
             ha = _entropy(np.repeat(np.arange(len(vals)), counts))   # 书式5.9 H_A(D)
             ratios.append(gains[j] / max(ha, 1e-300))
-        best = cand[int(np.argmax(ratios))]
-        if gains[best] <= self.eps:
+        best_index = int(np.argmax(ratios))
+        best = cand[best_index]
+        if ratios[best_index] <= self.eps:
             node.leaf = _majority(y)
             return node
         j_best = feats[best]
@@ -158,7 +159,7 @@ class CARTClassifier(object):
         self.categorical = categorical
 
     def fit(self, X, y):
-        X = np.asarray(X)
+        X = np.asarray(X, dtype=object)
         y = np.asarray(y)
         if X.ndim != 2 or not len(X) or y.shape != (len(X),):
             raise ValueError("X 必须为非空二维数组，y 必须为每个样本提供标签")
@@ -167,6 +168,10 @@ class CARTClassifier(object):
         self.classes_, encoded = np.unique(y, return_inverse=True)
         self.categorical_ = ([False] * X.shape[1] if self.categorical is None
                              else list(self.categorical))
+        self.n_features_in_ = X.shape[1]
+        for j, discrete in enumerate(self.categorical_):
+            if not discrete and not np.all(np.isfinite(np.asarray(X[:, j], dtype=float))):
+                raise ValueError("continuous features must be finite numbers")
         self.root_ = self._build(X, encoded, 0)
         return self
 
@@ -182,13 +187,13 @@ class CARTClassifier(object):
                     if g < best[0]:
                         best = (g, j, v, m)
             else:
-                order = np.argsort(X[:, j])
-                xs = X[order, j].astype(float)
+                column = np.asarray(X[:, j], dtype=float)
+                xs = np.sort(column)
                 for i in range(len(xs) - 1):
                     if xs[i] == xs[i + 1]:
                         continue
                     thr = _split_threshold(xs[i], xs[i + 1])
-                    m = X[:, j] <= thr
+                    m = column <= thr
                     if not m.any() or m.all():
                         continue
                     g = (len(y[m]) * _gini(y[m]) + len(y[~m]) * _gini(y[~m])) / len(y)
@@ -221,7 +226,9 @@ class CARTClassifier(object):
         return node
 
     def predict(self, X):
-        X = np.asarray(X)
+        X = np.asarray(X, dtype=object)
+        if X.ndim != 2 or X.shape[1] != self.n_features_in_:
+            raise ValueError("prediction shape must match training features")
         out = []
         for row in X:
             node = self.root_
@@ -229,7 +236,10 @@ class CARTClassifier(object):
                 if self.categorical_[node.feat]:
                     go_left = (row[node.feat] == node.value)
                 else:
-                    go_left = (row[node.feat] <= node.thr)
+                    val = float(row[node.feat])
+                    if not np.isfinite(val):
+                        raise ValueError("continuous features must be finite numbers")
+                    go_left = val <= node.thr
                 node = node.left if go_left else node.right
             out.append(node.leaf)
         return self.classes_[np.asarray(out, dtype=int)]

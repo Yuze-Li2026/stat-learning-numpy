@@ -105,17 +105,32 @@ class MaxEnt(object):
     """
 
     def __init__(self, solver="bfgs", tol=1e-8, max_iter=300, memory=10):
-        assert solver in ("bfgs", "iis")
+        if solver not in ("bfgs", "iis"):
+            raise ValueError("unknown MaxEnt solver")
+        if not np.isfinite(tol) or tol <= 0:
+            raise ValueError("tol must be finite and positive")
+        if not isinstance(max_iter, (int, np.integer)) or max_iter < 0:
+            raise ValueError("max_iter must be a nonnegative integer")
+        if not isinstance(memory, (int, np.integer)) or memory < 1:
+            raise ValueError("memory must be a positive integer")
         self.solver = solver
         self.tol = tol
         self.max_iter = max_iter
         self.memory = memory
 
     def fit(self, X, y, features=None):
-        rng = np.random.RandomState(42)        # 接口约定：固定随机种子
         X = np.asarray(X, dtype=float)
         y = np.asarray(y)
+        if X.ndim != 2 or min(X.shape) == 0 or not np.all(np.isfinite(X)):
+            raise ValueError("X must be a nonempty finite 2D array")
+        if y.shape != (len(X),):
+            raise ValueError("y must contain one label per input")
+        if np.issubdtype(y.dtype, np.number) and not np.all(np.isfinite(y)):
+            raise ValueError("numeric labels must be finite")
         self.classes_ = np.unique(y)
+        if len(self.classes_) < 2:
+            raise ValueError("MaxEnt requires at least two observed classes")
+        self.n_features_in_ = X.shape[1]
         n = len(X)
         if features is None:
             # 默认特征模板：f(x,y) = x_j · I(y=c)，含偏置（j=0 时取 1.0）
@@ -124,13 +139,20 @@ class MaxEnt(object):
                 for j in range(X.shape[1] + 1):
                     features.append(lambda x, yy, c=c, j=j: float(
                         (1.0 if j == 0 else x[j - 1]) * (yy == c)))
-        self.features_ = features
+        self.features_ = list(features)
+        if not self.features_ or not all(callable(f) for f in self.features_):
+            raise ValueError("features must be a nonempty list of callables")
+        features = self.features_
         m = len(features)
         F = np.zeros((m, n, len(self.classes_)))
         for i, f in enumerate(features):
             for t in range(n):
                 for k, c in enumerate(self.classes_):
                     F[i, t, k] = f(X[t], c)
+        if not np.all(np.isfinite(F)):
+            raise ValueError("feature functions must return finite values")
+        if self.solver == "iis" and np.any(F < 0):
+            raise ValueError("IIS requires nonnegative features")
         self.F_ = F
         kt = np.searchsorted(self.classes_, y)
         # 经验期望 E_P̃[f_i]（书式6.32 第一项）
@@ -143,11 +165,14 @@ class MaxEnt(object):
         return self
 
     # ---------- 公共计算 ----------
+    def _logP_w(self, w, F):
+        with np.errstate(over="raise", invalid="raise"):
+            z = np.einsum("i,itk->tk", w, F)
+            z = z - z.max(axis=1, keepdims=True)
+            return z - np.log(np.exp(z).sum(axis=1, keepdims=True))
+
     def _P_w(self, w, F):
-        zw = np.einsum("i,itk->tk", w, F)
-        zw = zw - zw.max(axis=1, keepdims=True)
-        P = np.exp(zw)
-        return P / P.sum(axis=1, keepdims=True)
+        return np.exp(self._logP_w(w, F))
 
     def _loglik(self, P, kt, n):
         return float(np.mean(np.log(P[np.arange(len(kt)), kt] + 1e-300)))
@@ -216,31 +241,75 @@ class MaxEnt(object):
 
     # ---------- IIS（书6.3.1 算法6.1） ----------
     def _iis(self, F, kt, E, n):
-        assert F.min() >= -1e-12, "IIS 要求特征非负（书6.3.1 假设，请使用 0/1 指示特征）"
-        F_sharp = F.sum(axis=0)                      # f^#(x,y)（书式6.33）
+        # The original IIS equation is monotone in delta.  Solve in log-space.
+        with np.errstate(over="raise", invalid="raise"):
+            sharp = F.sum(axis=0)
+        if not np.all(np.isfinite(sharp)):
+            raise ValueError("IIS feature sums must be finite")
         w = np.zeros(len(E))
+        logP = self._logP_w(w, F)
+        # Include initial and every updated model, not only stale pre-update scores.
+        def loglik(logp):
+            return float(np.mean(logp[np.arange(len(kt)), kt]))
+        self.loglik_history_.append(loglik(logP))
+        log_tol = np.log(self.tol)
+        self.iis_zero_expectation_ = np.flatnonzero((E == 0) & np.any(F > 0, axis=(1, 2)))
         for _ in range(self.max_iter):
-            P = self._P_w(w, F)
-            ll = self._loglik(P, kt, n)
-            self.loglik_history_.append(ll)
-            max_delta = 0.0
+            if np.max(np.abs(self._grad(np.exp(logP), F, E, n))) <= self.tol:
+                break
+            delta = np.zeros(len(E))
             for i in range(len(E)):
-                if E[i] <= 0:
+                mask = F[i] > 0
+                if not np.any(mask):
+                    continue  # identically zero, not a meaningful feature
+                # log(F_i P_w / n), with strictly positive feature support.
+                mass = np.log(F[i][mask]) + logP[mask] - np.log(float(n))
+                scale = float(np.max(sharp[mask]))
+                rates = sharp[mask] / scale
+
+                def log_expectation(step):
+                    terms = mass + step * rates
+                    largest = float(np.max(terms))
+                    return largest + np.log(np.exp(terms - largest).sum())
+
+                current = log_expectation(0.0)
+                if E[i] == 0.0:
+                    # Exact zero empirical mean with nonzero support has
+                    # its optimum at minus infinity. Stop at a documented
+                    # numerical tolerance rather than freeze the feature.
+                    if current <= log_tol:
+                        continue
+                    target = min(log_tol, current - np.log(2.0))
+                else:
+                    target = np.log(E[i])
+                if current == target:
                     continue
-                lo, hi = -30.0, 30.0                 # 二分求书式6.34 的根
-                for _ in range(60):
-                    mid = 0.5 * (lo + hi)
-                    T = P * np.exp(mid * F_sharp)
-                    g = float((F[i] * T).sum() / n) - E[i]
-                    if g < 0:
+                lo, hi = -1.0, 1.0
+                for _ in range(128):
+                    if log_expectation(lo) <= target:
+                        break
+                    lo *= 2.0
+                else:
+                    raise FloatingPointError("IIS could not bracket lower root")
+                for _ in range(128):
+                    if log_expectation(hi) >= target:
+                        break
+                    hi *= 2.0
+                else:
+                    raise FloatingPointError("IIS could not bracket upper root")
+                for _ in range(64):
+                    mid = (lo + hi) / 2.0
+                    if log_expectation(mid) < target:
                         lo = mid
                     else:
                         hi = mid
-                delta = 0.5 * (lo + hi)
-                w[i] += delta                        # 书式6.35
-                max_delta = max(max_delta, abs(delta))
-            if max_delta < self.tol:
-                break
+                delta[i] = ((lo + hi) / 2.0) / scale
+            if not np.all(np.isfinite(delta)):
+                raise FloatingPointError("IIS step is not finite")
+            w = w + delta
+            logP = self._logP_w(w, F)
+            self.loglik_history_.append(loglik(logP))
+        self.iis_converged_ = np.max(np.abs(self._grad(np.exp(logP), F, E, n))) <= self.tol
         return w
 
     # ---------- 预测 ----------
@@ -255,11 +324,12 @@ class MaxEnt(object):
 
     def predict_proba(self, X):
         X = np.asarray(X, dtype=float)
+        if X.ndim != 2 or X.shape[1] != self.n_features_in_ or not np.all(np.isfinite(X)):
+            raise ValueError("prediction inputs must be finite 2D arrays of matching width")
         F = self._feat_matrix(X)
-        zw = np.einsum("i,itk->tk", self.w_, F)
-        zw = zw - zw.max(axis=1, keepdims=True)
-        P = np.exp(zw)
-        return P / P.sum(axis=1, keepdims=True)
+        if not np.all(np.isfinite(F)):
+            raise ValueError("feature functions must return finite values")
+        return self._P_w(self.w_, F)
 
     def predict(self, X):
         return self.classes_[np.argmax(self.predict_proba(X), axis=1)]

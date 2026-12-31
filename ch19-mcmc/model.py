@@ -4,6 +4,7 @@
 参考：《统计学习方法》(第2版) 第19章。
 """
 import numpy as np
+import math
 
 
 class MetropolisHastings(object):
@@ -14,26 +15,50 @@ class MetropolisHastings(object):
     """
 
     def __init__(self, proposal_std=1.0):
-        self.proposal_std = proposal_std
+        if not np.isscalar(proposal_std) or not np.isfinite(proposal_std) or proposal_std <= 0:
+            raise ValueError("proposal_std must be a finite positive scalar")
+        self.proposal_std = float(proposal_std)
 
     def fit(self, target_logpdf, init=None, y=None):
         """target_logpdf(x)：目标分布的对数密度。"""
+        if not callable(target_logpdf):
+            raise ValueError("target_logpdf must be callable")
+        initial = np.zeros(1) if init is None else np.asarray(init, dtype=float)
+        if initial.ndim != 1 or initial.size == 0 or not np.all(np.isfinite(initial)):
+            raise ValueError("init must be a nonempty finite vector")
+        initial_logpdf = float(target_logpdf(initial))
+        if not math.isfinite(initial_logpdf):
+            raise ValueError("initial state must have finite log density")
         self.target_logpdf = target_logpdf
-        self.init_ = np.zeros(1) if init is None else np.asarray(init, dtype=float)
+        self.init_ = initial.copy()
         return self
 
     def sample(self, n, burn_in=0, thin=1):
+        if (not isinstance(n, (int, np.integer)) or n < 1 or
+                not isinstance(burn_in, (int, np.integer)) or burn_in < 0 or
+                not isinstance(thin, (int, np.integer)) or thin < 1):
+            raise ValueError("n and thin must be positive integers; burn_in nonnegative")
         rng = np.random.RandomState(42)        # 接口约定：固定随机种子
         x = self.init_.copy()
+        log_x = float(self.target_logpdf(x))
+        if not math.isfinite(log_x):
+            raise ValueError("initial state must have finite log density")
         n_total = burn_in + n * thin
         accepted = 0
         out = []
         for i in range(n_total):
-            y = x + rng.randn(*x.shape) * self.proposal_std   # 提议（对称）
-            logr = float(self.target_logpdf(y) - self.target_logpdf(x))
-            if np.log(rng.rand()) < min(0.0, logr):           # 书式19.21
-                x = y
-                accepted += 1
+            with np.errstate(over="ignore", invalid="ignore"):
+                y = x + rng.randn(*x.shape) * self.proposal_std
+            # Fixed-variance symmetric Gaussian random walk only.
+            log_u = math.log(max(float(rng.rand()), np.finfo(float).tiny))
+            if np.all(np.isfinite(y)):
+                log_y = float(self.target_logpdf(y))
+                if math.isfinite(log_y):
+                    logr = log_y - log_x
+                    if log_u < min(0.0, logr):
+                        x = y
+                        log_x = log_y
+                        accepted += 1
             if i >= burn_in and (i - burn_in) % thin == 0:
                 out.append(x.copy())
         self.accept_rate_ = accepted / float(n_total)
