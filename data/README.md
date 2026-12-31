@@ -1,16 +1,15 @@
 # Dataset provenance and redistribution
 
-The project's MIT license applies to its own code and documentation, not to third-party datasets or textbook content. Cached files are preserved here pending individual rights verification. A cache checksum confirms byte identity with the audited repository, not authenticity from upstream.
+The project's MIT license applies to its original code and documentation, not to third-party datasets or textbook content.
 
-| Cached file | Source and status |
+| Included dataset | Source and status |
 | --- | --- |
-| iris/iris.data | [UCI Iris](https://archive.ics.uci.edu/dataset/53/iris), R. A. Fisher, DOI 10.24432/C56C76. UCI lists CC BY 4.0; attribution is required. |
-| skimage/astronaut.png | [scikit-image astronaut](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut), NASA photograph of Eileen Collins, public-domain status stated in upstream documentation. |
-| 20news/20news-bydate.tar.gz | [20 Newsgroups](http://qwone.com/~jason/20Newsgroups/), Jason Rennie. By-date archive from the linked distribution. The [UCI archive](https://kdd.ics.uci.edu/databases/20newsgroups/20newsgroups.data.html) permits attributed educational use, but this does not establish rights over this exact variant or individual messages. The underlying messages may have third-party rights; blanket redistribution rights not verified. |
-| karate/karate.zip | Zachary's Karate Club network; W. W. Zachary, 1977, from [Newman network data](http://www-personal.umich.edu/~mejn/netdata/). Exact archive distribution license not independently verified. |
+| iris/iris.data | R. A. Fisher, Iris, UCI Machine Learning Repository, DOI [10.24432/C56C76](https://doi.org/10.24432/C56C76). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); no content transformation, canonical LF line endings. |
+| skimage/astronaut.png | [scikit-image astronaut](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut), NASA photograph of Eileen Collins; upstream states public domain. |
+| Generated in common/synthetic.py | Original synthetic topic-token corpus and 12-node artificial graph. Deterministic, no real messages, author names, email addresses, or social-network members. |
 
-Before further redistribution of uncertain caches, verify source and rights; prefer source-linked acquisition if the terms are unclear. No statement here grants a new license to a third-party file.
+The previously bundled 20 Newsgroups and Karate Club archives are removed from the current tree because redistribution permissions were not verified for those exact archives. Real posts can contain personal information; the default demos no longer download, parse or use these archives. No history rewrite has been performed. Old Git objects or clones may still contain them. Consult the original source only if independently permitted to use the relevant data. The synthetic examples illustrate algorithm behavior and are not external benchmark results.
 
-Verify the cached files from the repository root (Linux/macOS with GNU coreutils):
+Verify included cached files from the root:
 
     sha256sum -c data/SHA256SUMS

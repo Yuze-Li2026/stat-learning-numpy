@@ -37,8 +37,14 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install -r requirements.txt
-      - run: python run_demos.py ch02-perceptron --output-dir demo-output
-      - run: test -s demo-output/ch02-perceptron/perceptron_errors.png
+      - run: python run_demos.py ch02-perceptron ch17-lsa ch20-lda ch21-pagerank --output-dir demo-output
+      - run: |
+          test -s demo-output/ch02-perceptron/perceptron_errors.png
+          test -s demo-output/ch17-lsa/lsa_doc_embedding.png
+          test -s demo-output/ch20-lda/lda_top_topics.png
+          test -s demo-output/ch21-pagerank/pagerank_synthetic.png
+          test ! -e data/20news/20news-bydate.tar.gz
+          test ! -e data/karate/karate.zip
 
   build-site:
     runs-on: ubuntu-latest

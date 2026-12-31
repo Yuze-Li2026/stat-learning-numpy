@@ -24,6 +24,21 @@ def chapter_model(chapter):
 
 
 class ModelTests(unittest.TestCase):
+    def test_original_synthetic_data_is_deterministic_and_graph_is_valid(self):
+        from common.synthetic import synthetic_documents, synthetic_network
+        docs, labels = synthetic_documents()
+        again, again_labels = synthetic_documents()
+        self.assertEqual(docs, again)
+        np.testing.assert_array_equal(labels, again_labels)
+        self.assertEqual(len(docs), 54)
+        self.assertTrue(all(len(doc.split()) == 36 for doc in docs))
+        np.testing.assert_array_equal(np.bincount(labels), [18, 18, 18])
+        A = synthetic_network()
+        np.testing.assert_array_equal(A, A.T)
+        np.testing.assert_array_equal(np.diag(A), np.zeros(12))
+        self.assertEqual(A.sum(), 50)
+
+
     def test_perceptron_primal_dual_boundaries_and_book_case(self):
         module = chapter_model("ch02-perceptron")
         X = np.array([[3., 3.], [4., 3.], [1., 1.]])

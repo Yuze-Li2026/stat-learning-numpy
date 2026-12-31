@@ -75,6 +75,8 @@ function copyKatexVendor(outDir) {
   const fontsDst = join(dst, 'fonts');
   mkdirSync(fontsDst, { recursive: true });
   copyFileSync(join(katexDist, 'katex.min.css'), join(dst, 'katex.min.css'));
+  copyFileSync(join(katexDist, '..', 'LICENSE'), join(dst, 'LICENSE'));
+  copyFileSync(join(ROOT, 'licenses', 'KaTeX-fonts-OFL-1.1.txt'), join(fontsDst, 'OFL-1.1.txt'));
   for (const f of readdirSync(join(katexDist, 'fonts'))) {
     if (f.endsWith('.woff2')) copyFileSync(join(katexDist, 'fonts', f), join(fontsDst, f));
   }
@@ -141,7 +143,7 @@ const INDEX_HTML = `<!doctype html>
   <meta name="description" content="Pure-NumPy implementations of 19 chapters from Li Hang's Statistical Learning Method (2nd Ed.), pre-rendered with KaTeX derivations and 59 real Matplotlib plots." />
   <link rel="canonical" href="https://yuze-li2026.github.io/stat-learning-numpy/" />
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=7" />
 </head>
 <body>
   <header class="topbar">
@@ -169,14 +171,14 @@ const INDEX_HTML = `<!doctype html>
 
   <div class="shell">
     <aside id="sidebar" class="sidebar" aria-label="Chapters">
-      <div class="side-intro"><h2 data-i18n="indexHeading">Chapter index</h2><a class="guide-link" href="https://github.com/Yuze-Li2026/stat-learning-numpy/blob/main/STUDY.md" target="_blank" rel="noopener"><span data-i18n="studyGuide">Study guide</span><span aria-hidden="true">↗</span></a><p data-i18n="independent">Independent AI-assisted notes</p></div>
+      <div class="side-intro"><h2 data-i18n="indexHeading">Chapter index</h2><a class="guide-link" href="https://github.com/Yuze-Li2026/stat-learning-numpy/blob/main/STUDY.md" target="_blank" rel="noopener"><span data-i18n="studyGuide">Study guide</span><span aria-hidden="true">↗</span></a><p data-i18n="independent">Independent AI-assisted notes</p><a class="text-link" href="https://github.com/Yuze-Li2026/stat-learning-numpy/blob/main/NOTICE.md" target="_blank" rel="noopener" data-i18n="licenseNotice">Sources &amp; licenses</a></div>
       <div class="side-search">
         <input id="search-input" type="search" aria-label="Filter study topics" autocomplete="off" placeholder="Filter 19 models or classes…" />
       </div>
       <nav id="chapter-nav"></nav>
     </aside>
 
-    <main id="main" class="main" tabindex="-1"></main>
+    <main id="main" class="main" tabindex="-1"><p role="status" aria-live="polite">正在载入学习资料 / Loading study notes…</p></main>
   </div>
 
   <dialog id="lightbox" class="lightbox">
@@ -187,7 +189,7 @@ const INDEX_HTML = `<!doctype html>
     <img id="lb-img" alt="" />
   </dialog>
 
-  <script type="module" src="./app.js?v=6"></script>
+  <script type="module" src="./app.js?v=7"></script>
 </body>
 </html>
 `;
@@ -404,6 +406,7 @@ const chapters = discoverChapters(OUT_DIR);
 copyKatexVendor(OUT_DIR);
 writeFileSync(join(OUT_DIR, 'data', 'atlas.json'), JSON.stringify({ chapters }));
 writeFileSync(join(OUT_DIR, 'index.html'), INDEX_HTML);
+copyFileSync(join(ROOT, 'NOTICE.md'), join(OUT_DIR, 'NOTICE.md'));
 writeFileSync(join(OUT_DIR, 'styles.css'), STYLES_CSS + '\n' + readFileSync(join(ROOT, 'scripts', 'academic-reader.css'), 'utf8'));
 writeFileSync(join(OUT_DIR, 'app.js'), APP_JS);
 writeFileSync(join(OUT_DIR, 'favicon.svg'), FAVICON_SVG);
