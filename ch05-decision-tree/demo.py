@@ -87,7 +87,7 @@ def main():
         ha = -np.sum((counts / 15.0) * np.log2(counts / 15.0))
         ratios.append(gains[j] / max(ha, 1e-300))
     print("信息增益  :", ["%.3f" % g for g in gains], "（书: 0.083 0.324 0.420 0.363）")
-    print("信息增益比:", ["%.3f" % r for r in ratios], "（按信息增益 / 特征划分熵直接计算）")
+    print("信息增益比:", ["%.3f" % r for r in ratios], "（书: 0.052 0.232 0.432 0.232）")
 
     # ---- ID3 / C4.5 / CART 树 + 训练准确率 ----
     trees = [("ID3", ID3Tree().fit(Xb, yb)),

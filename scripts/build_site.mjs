@@ -75,8 +75,6 @@ function copyKatexVendor(outDir) {
   const fontsDst = join(dst, 'fonts');
   mkdirSync(fontsDst, { recursive: true });
   copyFileSync(join(katexDist, 'katex.min.css'), join(dst, 'katex.min.css'));
-  copyFileSync(join(katexDist, '..', 'LICENSE'), join(dst, 'LICENSE'));
-  copyFileSync(join(ROOT, 'licenses', 'KaTeX-fonts-OFL-1.1.txt'), join(fontsDst, 'OFL-1.1.txt'));
   for (const f of readdirSync(join(katexDist, 'fonts'))) {
     if (f.endsWith('.woff2')) copyFileSync(join(katexDist, 'fonts', f), join(fontsDst, f));
   }
@@ -143,12 +141,12 @@ const INDEX_HTML = `<!doctype html>
   <meta name="description" content="Pure-NumPy implementations of 19 chapters from Li Hang's Statistical Learning Method (2nd Ed.), pre-rendered with KaTeX derivations and 59 real Matplotlib plots." />
   <link rel="canonical" href="https://yuze-li2026.github.io/stat-learning-numpy/" />
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=8" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <button id="menu-btn" class="text-btn menu-btn" type="button" aria-label="Toggle chapter index">☰</button>
+      <button id="menu-btn" class="text-btn menu-btn" type="button">☰</button>
       <a class="book-title" href="#/chapter/ch02-perceptron">
         <span class="book-num" data-i18n="bookName">Statistical Learning</span>
         <span class="book-sep">·</span>
@@ -170,14 +168,13 @@ const INDEX_HTML = `<!doctype html>
 
   <div class="shell">
     <aside id="sidebar" class="sidebar" aria-label="Chapters">
-      <p style="padding: 0 12px; font-size: .82rem"><a href="https://github.com/Yuze-Li2026/stat-learning-numpy/blob/main/STUDY.md" target="_blank" rel="noopener">Start here / 学习与自测</a><br><span>Independent AI-assisted study aid / 非官方 AI 辅助资料</span><br><a href="https://github.com/Yuze-Li2026/stat-learning-numpy/blob/main/NOTICE.md" target="_blank" rel="noopener">来源与许可 / Sources &amp; licenses</a></p>
       <div class="side-search">
-        <input id="search-input" type="search" aria-label="Filter study topics" autocomplete="off" placeholder="Filter 19 models or classes…" />
+        <input id="search-input" type="search" autocomplete="off" placeholder="Filter 19 models or classes…" />
       </div>
       <nav id="chapter-nav"></nav>
     </aside>
 
-    <main id="main" class="main" tabindex="-1"><p role="status" aria-live="polite">正在载入学习资料 / Loading study notes…</p></main>
+    <main id="main" class="main" tabindex="-1"></main>
   </div>
 
   <dialog id="lightbox" class="lightbox">
@@ -188,7 +185,7 @@ const INDEX_HTML = `<!doctype html>
     <img id="lb-img" alt="" />
   </dialog>
 
-  <script type="module" src="./app.js?v=8"></script>
+  <script type="module" src="./app.js?v=5"></script>
 </body>
 </html>
 `;
@@ -405,13 +402,6 @@ const chapters = discoverChapters(OUT_DIR);
 copyKatexVendor(OUT_DIR);
 writeFileSync(join(OUT_DIR, 'data', 'atlas.json'), JSON.stringify({ chapters }));
 writeFileSync(join(OUT_DIR, 'index.html'), INDEX_HTML);
-copyFileSync(join(ROOT, 'NOTICE.md'), join(OUT_DIR, 'NOTICE.md'));
-mkdirSync(dirname(join(OUT_DIR, 'LICENSE')), {recursive: true});
-copyFileSync(join(ROOT, 'LICENSE'), join(OUT_DIR, 'LICENSE'));
-mkdirSync(dirname(join(OUT_DIR, 'data/README.md')), {recursive: true});
-copyFileSync(join(ROOT, 'data/README.md'), join(OUT_DIR, 'data/README.md'));
-mkdirSync(dirname(join(OUT_DIR, 'licenses/KaTeX-fonts-OFL-1.1.txt')), {recursive: true});
-copyFileSync(join(ROOT, 'licenses/KaTeX-fonts-OFL-1.1.txt'), join(OUT_DIR, 'licenses/KaTeX-fonts-OFL-1.1.txt'));
 writeFileSync(join(OUT_DIR, 'styles.css'), STYLES_CSS);
 writeFileSync(join(OUT_DIR, 'app.js'), APP_JS);
 writeFileSync(join(OUT_DIR, 'favicon.svg'), FAVICON_SVG);

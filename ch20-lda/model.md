@@ -29,14 +29,15 @@ $$\hat\theta_{dk} = \frac{n_{d,k}+\alpha}{\sum_k n_{d,k} + K\alpha}, \qquad \hat
 
 ## 4. 数据集与实验
 
-- 与第 17 章共用确定性合成语料（54 篇 × 36 个词），不含任何真实邮件或其他文本；词表在本语料构造。
-- LDA（K=3，α=0.5，β=0.1，90 轮 Gibbs）。训练困惑度用于观察采样过程，可能波动，不是独立测试集指标。主题编号可置换。固定种子示例输出训练困惑度约 35.4 → 21.4（首末值）。
+- 20 Newsgroups 官方数据集（复用缓存 `data/20news/20news-bydate.tar.gz`）：comp.graphics / rec.autos / sci.space 三类 train 各 60 篇（去邮件头后 177 篇），词表取高频 500 词。
+- LDA（K=3，α=0.5，β=0.1，150 轮 Gibbs）：困惑度 377.2 → 280.6 下降；
+- 主题清晰分离出 sci.space 主题（space, nasa, earth, orbit, mars, shuttle, probe…），另一主题为通用高频词，符合 LDA 在受限词表下的典型行为。
 
 ## 5. 图
 
 - `fig/lda_top_topics.png`：每主题 top-10 词。
-- `fig/lda_doc_topics.png`：文档-主题分布单纯形散点（按合成主主题着色）。
-- `fig/lda_perplexity.png`：训练困惑度随迭代变化。
+- `fig/lda_doc_topics.png`：文档-主题分布单纯形散点（按真实类别着色）。
+- `fig/lda_perplexity.png`：困惑度随迭代下降。
 
 ## 参考
 

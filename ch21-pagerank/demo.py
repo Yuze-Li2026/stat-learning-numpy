@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
-"""第21章 PageRank demo：4 结点示例（书例21.1 同型）+ 原创合成网络。"""
+"""第21章 PageRank demo：4 结点示例（书例21.1 同型）+ Zachary 空手道俱乐部网络。"""
+import re
 import sys
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # 引入 common
@@ -10,7 +12,7 @@ from matplotlib.ticker import LogFormatter
 
 from common.plotting import figure_dir, plt  # noqa: E402
 
-from common.synthetic import synthetic_network   # noqa: E402
+from common.datasets import download_and_cache   # noqa: E402
 from model import PageRank                       # noqa: E402
 
 
@@ -27,14 +29,28 @@ def main():
     print("  收敛 PageRank =", np.round(pr4.ranks_, 4), "（和为 %.6f）"
           % pr4.ranks_.sum())
 
-    # ---- 原创合成网络：12 节点环 + 两个中心节点，无真实个人数据 ----
-    A = synthetic_network()
-    n = len(A)
-    node_ids = list(range(n))
+    # ---- Zachary 空手道俱乐部（Newman network data，缓存 data/karate/）----
+    path = download_and_cache(
+        "http://www-personal.umich.edu/~mejn/netdata/karate.zip",
+        "karate/karate.zip", timeout=300,
+        headers={"User-Agent": "Mozilla/5.0"})
+    with zipfile.ZipFile(str(path)) as zf:
+        gml = zf.read("karate.gml").decode("latin1")
+    edges = [(int(a), int(b)) for a, b in
+             re.findall(r"source\s+(\d+)\s+target\s+(\d+)", gml)]
+    node_ids = sorted(int(node) for node in re.findall(r"\bnode\s*\[\s*id\s+(\d+)", gml))
+    index = {node: i for i, node in enumerate(node_ids)}
+    n = len(node_ids)
+    A = np.zeros((n, n))
+    for a, b in edges:
+        i, j = index[a], index[b]
+        A[i, j] = 1.0
+        A[j, i] = 1.0                          # 无向图 → 双向边
     pr = PageRank(damping=0.85).fit(A)
     top5 = np.argsort(pr.ranks_)[::-1][:5]
-    print("合成网络：节点数=%d，边数=%d" % (n, int(A.sum() / 2)))
-    print("  top-5 节点:", [(node_ids[i], round(float(pr.ranks_[i]), 4)) for i in top5])
+    print("karate 网络：节点数=%d，边数=%d" % (n, len(edges)))
+    print("  top-5 节点:", [(node_ids[i], round(float(pr.ranks_[i]), 4)) for i in top5],
+          "（经典结果：34, 1, 33, 3, 2）")
 
     # ---- 网络图（圆环布局，节点大小∝PageRank）----
     theta = 2.0 * np.pi * np.arange(n) / float(n)
@@ -52,8 +68,8 @@ def main():
         ax.text(pos[i, 0] * 1.08, pos[i, 1] * 1.08, str(node_ids[i]), fontsize=10,
                 fontweight="bold", color="tab:red")
     ax.axis("off")
-    ax.set_title("合成网络：节点大小正比于 PageRank（top5 红色标注）")
-    fig.savefig(str(fig_dir / "pagerank_synthetic.png"), dpi=150, bbox_inches="tight")
+    ax.set_title("Zachary 空手道俱乐部：节点大小正比于 PageRank（top5 红色标注）")
+    fig.savefig(str(fig_dir / "pagerank_karate.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
     # ---- top10 排名条形图 ----
@@ -64,7 +80,7 @@ def main():
     ax.set_xticklabels([str(node_ids[i]) for i in top10])
     ax.set_xlabel("节点")
     ax.set_ylabel("PageRank")
-    ax.set_title("合成网络 top-10 PageRank")
+    ax.set_title("karate 网络 top-10 PageRank")
     fig.savefig(str(fig_dir / "pagerank_ranking.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 

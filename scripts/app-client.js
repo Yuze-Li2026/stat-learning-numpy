@@ -113,7 +113,7 @@ function renderChapter() {
     bodyHtml = `<article class="prose">${ch.html}</article>`;
   } else if (subTab === 'plots') {
     bodyHtml = `<div class="fig-grid">${ch.figures.map((f) => `
-      <figure class="fig-plate" tabindex="0" role="button" aria-label="Open figure" data-src="${esc(f.src)}" data-cap="${esc(`${ch.id} · ${f.name}`)}">
+      <figure class="fig-plate" data-src="${esc(f.src)}" data-cap="${esc(`${ch.id} · ${f.name}`)}">
         <img src="${esc(f.src)}" alt="${esc(f.caption)}" />
         <figcaption><span>${esc(f.name)}</span></figcaption>
       </figure>
@@ -168,7 +168,6 @@ function renderChapter() {
   });
   document.querySelectorAll('.fig-plate').forEach((el) => {
     el.addEventListener('click', () => openLightbox(el.dataset.src, el.dataset.cap));
-    el.addEventListener('keydown', (e) => { if (e.target === el && ['Enter',' '].includes(e.key)) { e.preventDefault(); openLightbox(el.dataset.src, el.dataset.cap); } });
   });
   document.querySelectorAll('[data-copy]').forEach((btn) => {
     btn.addEventListener('click', async () => {
@@ -193,7 +192,7 @@ function renderGallery() {
     </header>
     <div class="fig-grid">
       ${items.map(({ ch, f }) => `
-        <figure class="fig-plate" tabindex="0" role="button" aria-label="Open figure" data-src="${esc(f.src)}" data-cap="${esc(`${ch.id} · ${f.name}`)}">
+        <figure class="fig-plate" data-src="${esc(f.src)}" data-cap="${esc(`${ch.id} · ${f.name}`)}">
           <img src="${esc(f.src)}" alt="${esc(f.caption)}" loading="lazy" />
           <figcaption>
             <span class="mono">${esc(ch.id)} · ${esc(f.name)}</span>
@@ -205,7 +204,6 @@ function renderGallery() {
   `;
   document.querySelectorAll('.fig-plate').forEach((el) => {
     el.addEventListener('click', () => openLightbox(el.dataset.src, el.dataset.cap));
-    el.addEventListener('keydown', (e) => { if (e.target === el && ['Enter',' '].includes(e.key)) { e.preventDefault(); openLightbox(el.dataset.src, el.dataset.cap); } });
   });
 }
 
@@ -229,8 +227,7 @@ function route() {
 async function init() {
   applyTheme();
   applyLang();
-  const res = await fetch('./data/atlas.json?v=8');
-  if (!res.ok) throw new Error('Study data could not load');
+  const res = await fetch('./data/atlas.json?v=4');
   atlas = await res.json();
   for (const c of atlas.chapters) byId.set(c.id, c);
 
@@ -259,8 +256,4 @@ async function init() {
   route();
 }
 
-init().catch(() => {
-  const main = document.getElementById("main");
-  main.innerHTML = '<section role="alert"><h1>暂时无法载入 / Unable to load notes</h1><p>请刷新页面重试。Try reloading, or open the repository links above.</p><button class="text-btn" type="button" id="retry-load">重新加载 / Reload</button></section>';
-  document.getElementById("retry-load").addEventListener("click", () => location.reload());
-});
+init();

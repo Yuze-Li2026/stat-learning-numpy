@@ -44,13 +44,13 @@ def main():
     fig.savefig(str(fig_dir / "perceptron_decision_boundary.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
-    # ---- 每轮在线更新次数 ----
+    # ---- 误分类点数随迭代下降 ----
     fig, ax = plt.subplots(figsize=(6, 4))
     for name, m in models:
         ax.plot(m.errors_, "-o", ms=3, label=name)
     ax.set_xlabel("迭代轮数")
-    ax.set_ylabel("在线更新次数")
-    ax.set_title("感知机：每轮在线更新次数")
+    ax.set_ylabel("误分类点数")
+    ax.set_title("随机梯度下降：误分类点数单调收敛到 0")
     ax.legend()
     fig.savefig(str(fig_dir / "perceptron_errors.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)

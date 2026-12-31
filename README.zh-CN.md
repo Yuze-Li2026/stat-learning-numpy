@@ -4,12 +4,10 @@
 
 [![Online Atlas](https://img.shields.io/badge/Online%20Atlas-59%20Plots%20%C2%B7%20KaTeX-0f766e.svg)](https://yuze-li2026.github.io/stat-learning-numpy/)
 [![CI](https://github.com/Yuze-Li2026/stat-learning-numpy/actions/workflows/ci.yml/badge.svg)](https://github.com/Yuze-Li2026/stat-learning-numpy/actions/workflows/ci.yml)
-[Code license: MIT](LICENSE) · [Third-party notices](NOTICE.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-1b3b6f.svg)](LICENSE)
 [![Models: 19](https://img.shields.io/badge/Pure%20NumPy-19%20Chapters-9a3412.svg)](#目录结构)
 
-用纯 NumPy 逐章复现李航《统计学习方法》（第 2 版，清华大学出版社）的核心算法，配套[零安装在线算法图鉴与实验图墙](https://yuze-li2026.github.io/stat-learning-numpy/)（可直接在浏览器中按范式筛选 19 章、阅读 KaTeX 推导、点击放大全部 59 张由示例程序生成的图表并浏览纯 NumPy 源码）。
-本库由 AI 辅助维护，不代表个人已掌握全部内容。参见[学习顺序与自测](STUDY.md)和[数据来源与许可](data/README.md)。
-
+用纯 NumPy 逐章复现李航《统计学习方法》（第 2 版，清华大学出版社）的核心算法，配套[零安装在线算法图鉴与实验图墙](https://yuze-li2026.github.io/stat-learning-numpy/)（可直接在浏览器中按范式筛选 19 章、阅读 KaTeX 推导、点击放大全部 59 张实测图表并浏览纯 NumPy 源码）。
 每章目录包含：
 
 - `model.py` —— 模型实现，仅使用 NumPy 与 Python 标准库（无 scipy/sklearn/torch/pandas）
@@ -17,7 +15,10 @@
 - `model.md` —— 本章笔记：模型概述、公式推导、算法步骤、接口说明与实验结果
 - `fig/` —— 演示生成的 PNG 图片
 
-**开始学习：** [学习顺序与自测](STUDY.md)。本资料独立于作者和出版社，不代表官方授权或背书。
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/stat-learning-map-dark.svg" />
+  <img src="assets/stat-learning-map.svg" alt="Statistical Learning 19-Chapter Map" width="100%" />
+</picture>
 
 ## 实测可视化样例
 
@@ -26,8 +27,8 @@
 | RBF 核支持向量机（Ch. 07） | EM 高斯混合模型（Ch. 09） |
 | :---: | :---: |
 | ![RBF SVM](ch07-svm/fig/svm_iris_rbf.png) | ![EM GMM](ch09-em/fig/em_gmm_iris.png) |
-| **SVD 奇异值图像压缩（Ch. 15）** | **合成网络 PageRank（Ch. 21）** |
-| ![SVD Compression](ch15-svd/fig/svd_compression_grid.png) | ![PageRank](ch21-pagerank/fig/pagerank_synthetic.png) |
+| **SVD 奇异值图像压缩（Ch. 15）** | **空手道俱乐部 PageRank（Ch. 21）** |
+| ![SVD Compression](ch15-svd/fig/svd_compression_grid.png) | ![PageRank](ch21-pagerank/fig/pagerank_karate.png) |
 
 ## 目录结构
 
@@ -36,7 +37,7 @@
 ├── requirements.txt
 ├── common/
 │   └── datasets.py         # 数据集下载与缓存工具（urllib，缓存到 data/）
-├── data/                   # 有明确来源的示例数据缓存
+├── data/                   # 官方数据集缓存目录（命中缓存不重复下载）
 ├── ch02-perceptron/        # 第2章 感知机
 ├── ch03-knn/               # 第3章 k 近邻法
 ├── ch04a-naive-bayes/      # 第4章 朴素贝叶斯法（朴素贝叶斯）
@@ -88,11 +89,12 @@ python -W error::RuntimeWarning -m unittest discover -s tests
 
 ## 数据集
 
-示例使用可离线运行的有明确来源数据与原创合成数据。
+仓库自带全部示例所需的公开数据缓存，可以离线运行。缓存缺失时，示例会先下载再写入 `data/`：
 
 - UCI Iris（`data/iris/`）
+- 20 Newsgroups（`data/20news/`）
 - scikit-image astronaut 图像（`data/skimage/`）
-- 原创合成主题语料及网络（`common/synthetic.py`）；不含真实个人数据。
+- Newman network data: Zachary karate club（`data/karate/`）
 
 书中例题的小规模数据直接内嵌于 `demo.py` 并注明表号（如“《统计学习方法》表 5.1”）。
 

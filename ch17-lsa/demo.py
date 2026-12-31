@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
-"""第17章 潜在语义分析 demo：确定性合成语料（无需网络，无真实个人数据）。"""
+"""第17章 潜在语义分析 demo：20 Newsgroups 子集（缓存 data/20news/）。"""
 import sys
+import tarfile
+from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # 引入 common
@@ -9,12 +11,37 @@ import numpy as np
 
 from common.plotting import figure_dir, plt  # noqa: E402
 
-from common.synthetic import synthetic_documents, CN_NAMES  # noqa: E402
+from common.datasets import download_and_cache   # noqa: E402
 from model import LSA                            # noqa: E402
+
+TAR_URL = "http://qwone.com/~jason/20Newsgroups/20news-bydate.tar.gz"
+CLASSES = ["comp.graphics", "rec.autos", "sci.space"]
+CN_NAMES = ["计算机图形", "汽车", "航天"]
+
+
+def load_20news_subset(per_class=120):
+    """下载（缓存 data/20news/）并从 tar 包抽取 3 类 train 文档。"""
+    path = download_and_cache(TAR_URL, "20news/20news-bydate.tar.gz", timeout=300)
+    picked = defaultdict(list)
+    docs, labels = [], []
+    with tarfile.open(str(path), "r:gz") as tf:
+        for m in tf.getmembers():
+            if not m.isfile():
+                continue
+            parts = m.name.split("/")
+            if len(parts) < 3 or parts[0] != "20news-bydate-train":
+                continue
+            if parts[1] in CLASSES and len(picked[parts[1]]) < per_class:
+                picked[parts[1]].append(m.name)
+                docs.append(tf.extractfile(m).read().decode("latin1", "ignore"))
+                labels.append(CLASSES.index(parts[1]))
+    print("加载文档数:", len(docs))
+    return docs, np.array(labels)
+
 
 def main():
     fig_dir = figure_dir(__file__)
-    docs, labels = synthetic_documents()
+    docs, labels = load_20news_subset()
 
     # ---- LSA：3 个潜在语义主题 ----
     lsa = LSA(n_topics=3, weighting="tfidf").fit(docs)
@@ -43,7 +70,7 @@ def main():
     ax.set_xlabel("潜在语义维 1")
     ax.set_ylabel("潜在语义维 2")
     ax.legend()
-    ax.set_title("文档在 LSA 空间的前两维投影（按合成主主题着色）")
+    ax.set_title("文档在 LSA 空间的前两维投影（按类别着色）")
     fig.savefig(str(fig_dir / "lsa_doc_embedding.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
@@ -58,7 +85,7 @@ def main():
     ax.set_xticks(range(len(hits)))
     ax.set_xticklabels(names, rotation=30, fontsize=8)
     ax.set_ylabel("余弦相似度")
-    ax.set_title("查询“%s”的 top-8 相似文档（按合成主主题着色）" % query_text)
+    ax.set_title("查询“%s”的 top-8 相似文档（按类别着色）" % query_text)
     fig.savefig(str(fig_dir / "lsa_query_similarity.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
     print("查询 top-8 文档的类别:", [CN_NAMES[c] for c in hit_labels])
